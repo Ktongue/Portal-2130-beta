@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="color-scheme" content="dark light">
 <meta name="theme-color" content="#070C14">
-<title>Portal 1130 베타 · 내전 매칭</title>
+<title>Portal 2130 베타 · 내전 매칭</title>
 <style>
 :root{
   --bg:#070C14;
@@ -530,7 +530,7 @@ details.formula .fx code{font-family:'JetBrains Mono',monospace;color:var(--gold
   <div class="hud-in">
     <div class="mark" aria-hidden="true"></div>
     <div class="brand">
-      <div class="brand-name">PORTAL <b>1130</b></div>
+      <div class="brand-name">PORTAL <b>2130</b></div>
       <div class="brand-sub">사내 롤 동호회 · 내전 매칭</div>
     </div>
     <div class="hud-right">
@@ -746,11 +746,11 @@ function fmtDate(s){ if(!s) return ''; var p=s.split('-'); if(p.length<3) return
 
 /* ============ match schedule ============ */
 var matchDate = LS.get(MD) || todayStr();
-var matchTime = LS.get(MT) || '21:00';
+var matchTime = LS.get(MT) || '21:30';
 $('#mDate').value = matchDate;
 $('#mTime').value = matchTime;
 
-function matchStart(){ return new Date(matchDate+'T'+(matchTime||'21:00')+':00'); }
+function matchStart(){ return new Date(matchDate+'T'+(matchTime||'21:30')+':00'); }
 function countdownText(){
   var t = matchStart().getTime(), now = Date.now(), d = t-now;
   if (isNaN(t)) return '일정을 정해 주세요';
@@ -1143,8 +1143,8 @@ function teamCard(cls, name, slots, total, team, extra){
 /* ============ copy ============ */
 function buildTeamText(sp){
   var lines = [];
-  lines.push('🎮 Portal 1130 · 내전 팀 배정');
-  lines.push('📅 '+fmtDate(matchDate)+' '+(matchTime||'21:00'));
+  lines.push('🎮 Portal 2130 · 내전 팀 배정');
+  lines.push('📅 '+fmtDate(matchDate)+' '+(matchTime||'21:30'));
   lines.push('────────────');
   lines.push('🔵 블루팀 · 예상 '+sp.avgB.toFixed(1));
   POS.forEach(function(pos){
@@ -1428,7 +1428,7 @@ $('#mDate').addEventListener('change', function(){
   if (API) sendAction({action:'set_match', date:matchDate, time:matchTime});
 });
 $('#mTime').addEventListener('change', function(){
-  matchTime = $('#mTime').value || '21:00';
+  matchTime = $('#mTime').value || '21:30';
   LS.set(MT, matchTime);
   renderHero();
   if (API) sendAction({action:'set_match', date:matchDate, time:matchTime});
@@ -1586,7 +1586,7 @@ $('#syncBtn').addEventListener('click', function(){
     + '2. 이 저장소의 Code.gs 내용을 붙여넣고 저장(Ctrl+S)\n'
     + '3. 배포 → 새 배포 → 유형 「웹 앱」 / 실행 계정 「나」 / 액세스 「모든 사용자」 → 배포\n'
     + '4. 나온 웹앱 URL(…/exec)을 이 페이지 주소 뒤에 붙이기\n\n'
-    + '예) https://ktongue.github.io/portal-1130-beta/?api=https://script.google.com/macros/s/XXXX/exec\n\n'
+    + '예) https://ktongue.github.io/Portal-2130-beta/?api=https://script.google.com/macros/s/XXXX/exec\n\n'
     + '한 번 붙이면 그 브라우저에 저장되어 다음부터는 자동으로 연동됩니다.',
     '내용 복사');
 });

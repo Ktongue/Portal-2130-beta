@@ -1,5 +1,5 @@
 /*************************************************************
- * Portal 1130 · 베타 웹 연동 백엔드 (Google Apps Script)
+ * Portal 2130 · 베타 웹 연동 백엔드 (Google Apps Script)
  *
  * 구글 시트 「Portal 1130」 → 확장 프로그램 → Apps Script 에
  * 이 파일 내용을 그대로 붙여넣고 저장한 뒤,
@@ -238,7 +238,7 @@ function newMember(name) {
 /* ---------- 베타_설정 ---------- */
 
 function readConfig() {
-  var out = { date: todayStr(), time: '21:00' };
+  var out = { date: todayStr(), time: '21:30' };
   var sh = ensureSheet(SH.cfg, CFG_HEADERS);
   var last = sh.getLastRow();
   if (last >= 2) {

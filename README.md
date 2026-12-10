@@ -1,10 +1,9 @@
-# Portal 1130 · 베타 웹
+# Portal 2130 · 베타 웹
 
-사내 롤 동호회 **Portal 1130**의 내전 매칭·랭킹 보드입니다.
-`portal-1130-beta` 미니앱을 웹에 그대로 올린 버전으로, 구글 시트 `Portal 1130`과
+사내 롤 동호회 내전 매칭·랭킹 보드입니다. 기존 `portal-1130-beta` 미니앱을 웹에 그대로 올린 버전으로, 구글 시트 `Portal 1130`과
 실시간으로 연결하면 참가 신청·용병·일정·MVP 표가 모든 참여자 화면에 함께 저장됩니다.
 
-- 웹 주소: https://ktongue.github.io/portal-1130-beta/
+- 웹 주소: https://ktongue.github.io/Portal-2130-beta/
 - 시트 연동 없이도 내장 데이터 + 브라우저 저장소로 바로 동작합니다(상단 `DEMO` 배지).
 - 연동 후에는 상단 배지가 `LIVE`로 바뀌고 30초마다 시트와 맞춥니다.
 
@@ -17,7 +16,7 @@
    페이지 주소 뒤에 붙입니다.
 
 ```
-https://ktongue.github.io/portal-1130-beta/?api=https://script.google.com/macros/s/XXXX/exec
+https://ktongue.github.io/Portal-2130-beta/?api=https://script.google.com/macros/s/XXXX/exec
 ```
 
 한 번 붙이면 그 브라우저에 저장되어 다음부터는 주소만 열면 자동 연동됩니다.
