@@ -986,8 +986,6 @@ function syncMatchGlobals(){
   if (!m) return;
   matchDate = m.date || todayStr();
   matchTime = m.time || '21:30';
-  LS.set(MD, matchDate);
-  LS.set(MT, matchTime);
 }
 /** 저장 키: 매치별 분리 (기본 매치는 예전 키 그대로) */
 function rKeyFor(id, name){ return (id === BASE_ID ? RS : RS_M + id + '.') + name; }
@@ -2241,7 +2239,7 @@ function render(){
 /* ============ events ============ */
 $('#mDate').addEventListener('change', function(){
   matchDate = $('#mDate').value || todayStr();
-  LS.set(MD, matchDate);
+  if (curMatchId === BASE_ID) LS.set(MD, matchDate);
   var m = curMatch();
   if (m && m.source !== 'schedule') m.date = matchDate;
   persistLocalMatch(m);
@@ -2251,7 +2249,7 @@ $('#mDate').addEventListener('change', function(){
 });
 $('#mTime').addEventListener('change', function(){
   matchTime = $('#mTime').value || '21:30';
-  LS.set(MT, matchTime);
+  if (curMatchId === BASE_ID) LS.set(MT, matchTime);
   var m = curMatch();
   if (m && m.source !== 'schedule') m.time = matchTime;
   persistLocalMatch(m);
