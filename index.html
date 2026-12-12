@@ -1096,6 +1096,15 @@ function localMatches(){
   try{ var v = JSON.parse(LS.get(MM)||'[]'); return v && v.length ? v : []; }catch(e){ return []; }
 }
 function saveLocalMatches(list){ LS.set(MM, JSON.stringify(list)); }
+/** 데모 모드에서 날짜·시간을 바꾼 로컬 매치를 저장소에도 반영 */
+function persistLocalMatch(m){
+  if (!m || m.source !== 'match') return;
+  var lm = localMatches(), hit = false;
+  for (var i = 0; i < lm.length; i++){
+    if (lm[i] && lm[i].id === m.id){ lm[i].date = m.date; lm[i].time = m.time; hit = true; }
+  }
+  if (hit) saveLocalMatches(lm);
+}
 function normMatch(m){
   var id = String((m && m.id) || BASE_ID);
   var kind = (m && m.kind) || '벙개';
@@ -2235,6 +2244,7 @@ $('#mDate').addEventListener('change', function(){
   LS.set(MD, matchDate);
   var m = curMatch();
   if (m && m.source !== 'schedule') m.date = matchDate;
+  persistLocalMatch(m);
   render();
   if (activeTab === 'rank') renderMvp();
   if (API) sendAction({action:'set_match', matchId:curMatchId, date:matchDate, time:matchTime});
@@ -2244,6 +2254,7 @@ $('#mTime').addEventListener('change', function(){
   LS.set(MT, matchTime);
   var m = curMatch();
   if (m && m.source !== 'schedule') m.time = matchTime;
+  persistLocalMatch(m);
   render();
   if (API) sendAction({action:'set_match', matchId:curMatchId, date:matchDate, time:matchTime});
 });
