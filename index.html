@@ -301,6 +301,30 @@ input,select,textarea{font:inherit;color:inherit}
 .chip.wait-on{color:var(--amber);border-color:rgba(224,169,60,.5);background:rgba(224,169,60,.12)}
 .mdel{color:var(--ink-3);font-size:15px;padding:8px 6px;line-height:1;min-width:32px;min-height:36px}
 
+/* ---------- roster: 신청 / 미신청 그룹 ---------- */
+.rgrp{list-style:none}
+.rgrp+.rgrp{border-top:1px solid var(--line)}
+.rgrp-head{display:flex;align-items:center;gap:7px;padding:10px 12px;background:var(--panel-2);flex-wrap:wrap}
+.rgrp-head .rgdot{flex:0 0 auto;width:6px;height:6px;border-radius:50%;background:var(--ink-3)}
+.rgrp-head .rgttl{font-size:12px;font-weight:700;letter-spacing:.01em;color:var(--ink)}
+.rgrp-head .rgm{margin-left:auto;font-size:11px;color:var(--ink-3);font-family:'JetBrains Mono',monospace}
+.rgrp.is-in .rgrp-head{background:linear-gradient(90deg,rgba(10,200,185,.16),rgba(10,200,185,.02))}
+.rgrp.is-in .rgdot{background:var(--mint);box-shadow:0 0 8px rgba(10,200,185,.55)}
+.rgrp.is-in .rgm{color:var(--mint)}
+.rchips{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:10px}
+.mchip{min-width:0;display:flex;align-items:center;gap:3px}
+.mchip .cbtn{
+  display:flex;align-items:center;gap:7px;width:100%;min-width:0;text-align:left;
+  padding:6px 8px;border-radius:10px;border:1px solid var(--line);background:var(--panel-2);min-height:42px;transition:.15s;
+}
+.mchip .cbtn:active{transform:scale(.98)}
+.mchip .tier{width:24px;height:24px;border-radius:7px;font-size:10px}
+.mchip .cwho{min-width:0;flex:1;display:flex;flex-direction:column}
+.mchip .cname{font-size:12.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;gap:4px}
+.mchip .csub{font-size:10px;color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mchip .cplus{flex:0 0 auto;font-size:13px;line-height:1;color:var(--ink-3);border:1px solid var(--line);border-radius:7px;width:20px;height:20px;display:grid;place-items:center}
+.rempty{margin:0;padding:13px;font-size:12px;color:var(--ink-3);line-height:1.6}
+
 /* guest */
 .guest{background:var(--panel);border:1px solid var(--line);border-radius:14px;margin-top:10px;overflow:hidden}
 .guest summary{
@@ -581,9 +605,11 @@ details.formula .fx code{font-family:'JetBrains Mono',monospace;color:var(--gold
 
 @media (min-width:720px){
   .teams{grid-template-columns:1fr 1fr}
-  .roster{display:grid;grid-template-columns:1fr 1fr}
+  .roster{display:block}
+  .rlist{display:grid;grid-template-columns:1fr 1fr}
+  .rchips{grid-template-columns:repeat(3,1fr)}
   .mrow{border-bottom:1px solid var(--line-soft)}
-  .mrow:nth-child(odd){border-right:1px solid var(--line-soft)}
+  .rlist .mrow:nth-child(odd){border-right:1px solid var(--line-soft)}
   .bal{grid-template-columns:1fr}
   .actions{grid-template-columns:1fr 1fr 1.4fr}
   .actions .wide{grid-column:auto}
@@ -654,8 +680,8 @@ details.formula .fx code{font-family:'JetBrains Mono',monospace;color:var(--gold
       </label>
       <div class="seg" id="seg">
         <button data-f="all" class="on">전체</button>
-        <button data-f="in">참가</button>
-        <button data-f="wait">대기</button>
+        <button data-f="in">신청</button>
+        <button data-f="none">미신청</button>
       </div>
     </div>
     <ul class="roster" id="roster"></ul>
@@ -1082,44 +1108,84 @@ function totalGames(){
   return t;
 }
 
-/* ============ render: roster ============ */
+/* ============ render: roster (참가 신청 / 미신청 명단) ============ */
 var filter = 'all', q = '';
 function renderRoster(){
   var s = snapshot();
-  var rows = s.all.map(function(e){ return {e:e, st:stateOf(e.key, s)}; });
-  rows.sort(function(a,b){
-    var o = {'in':0,'wait':1,null:2};
-    var d = o[a.st]-o[b.st];
-    if (d) return d;
-    if (a.st === 'in' || a.st === 'wait') return a.e.ts-b.e.ts;
-    return a.e.ord - b.e.ord;
+  var mine = kkMyName();
+  var text = String(q||'').trim().toLowerCase();
+  function hit(e){ return !text || (e.name+' '+e.riot+' '+(e.team||'')).toLowerCase().indexOf(text) >= 0; }
+
+  var signed = [], none = [];
+  s.all.forEach(function(e){
+    var st = stateOf(e.key, s);
+    if (st === 'in' || st === 'wait') signed.push({e:e, st:st});
+    else none.push(e);
   });
-  var text = q.trim().toLowerCase();
-  rows = rows.filter(function(r){
-    if (filter !== 'all' && r.st !== filter) return false;
-    if (!text) return true;
-    return (r.e.name+' '+r.e.riot+' '+r.e.team).toLowerCase().indexOf(text) >= 0;
+  signed.sort(function(a,b){
+    var d = ({'in':0,'wait':1})[a.st] - ({'in':0,'wait':1})[b.st];
+    return d ? d : (a.e.ts - b.e.ts);
   });
-  if (!rows.length){
-    $('#roster').innerHTML = '<li class="empty"><p>조건에 맞는 회원이 없습니다.</p></li>';
-    return;
+  none.sort(function(a,b){ return a.ord - b.ord; });
+
+  var sHit = signed.filter(function(r){ return hit(r.e); });
+  var nHit = none.filter(hit);
+  var inN = s.conf.length, waitN = s.wait.length;
+  var guestsIn = s.all.filter(function(e){ return e.guest && stateOf(e.key, s); }).length;
+  var html = '';
+
+  /* ---- 그룹 1: 참가 신청한 멤버 ---- */
+  if (filter !== 'none'){
+    var meta = '확정 ' + inN + '/' + MAX + (waitN ? ' · 대기 ' + waitN + '명' : '') + (guestsIn ? ' · 게스트 ' + guestsIn + '명' : '');
+    html += '<li class="rgrp is-in" data-grp="in">'
+      + '<div class="rgrp-head"><i class="rgdot"></i><span class="rgttl">참가 신청</span><span class="rgm" id="grpInMeta">' + meta + '</span></div>';
+    if (sHit.length) html += '<ul class="rlist">' + sHit.map(function(r){ return mrowHtml(r.e, r.st, mine); }).join('') + '</ul>';
+    else html += '<p class="rempty">' + (signed.length ? '조건에 맞는 신청자가 없습니다.' : '아직 신청한 멤버가 없습니다 · 아래 이름을 눌러 먼저 신청해 보세요.') + '</p>';
+    html += '</li>';
   }
-  $('#roster').innerHTML = rows.map(function(r){
-    var e = r.e, st = r.st;
-    var tierCls = tCls(e.tier);
-    var sub = e.guest ? (TIER_NAME[e.tier]||'미배치')+' · '+e.pos : (e.pos||'')+(e.team&&e.team!=='용병'?' · '+shortTeam(e.team):'');
-    return '<li class="mrow '+(st?'st-'+st:'')+'" data-key="'+esc(e.key)+'">'
-      + '<span class="tier '+tierCls+'">'+esc(tierLabel(e.tier))+'</span>'
-      + '<div class="mwho">'
-      +   '<div class="mline"><span class="mname">'+esc(e.name)+'</span>'+(e.guest?'<span class="gtag">용병</span>':'')+(e.name==='배준혁'?'<span class="gtag">운영</span>':'')+(kkMyName()&&e.name===kkMyName()?'<span class="gtag">나</span>':'')+'</div>'
-      +   '<div class="msub">'+esc(e.riot)+' · '+esc(sub)+'</div>'
-      + '</div>'
-      + '<div class="mact">'
-      +   '<button class="chip '+(st==='in'?'in-on':'')+'" data-act="in" aria-pressed="'+(st==='in')+'">참가</button>'
-      +   '<button class="chip '+(st==='wait'?'wait-on':'')+'" data-act="wait" aria-pressed="'+(st==='wait')+'">대기</button>'
-      +   (e.guest ? '<button class="mdel" data-act="del" aria-label="용병 삭제">×</button>' : '')
-      + '</div></li>';
-  }).join('');
+
+  /* ---- 그룹 2: 아직 신청 안 한 멤버 (컴팩트 칩) ---- */
+  if (filter !== 'in'){
+    html += '<li class="rgrp is-none" data-grp="none">'
+      + '<div class="rgrp-head"><i class="rgdot"></i><span class="rgttl">아직 신청 안 한 멤버</span><span class="rgm" id="grpNoneMeta">' + none.length + '명</span></div>';
+    if (nHit.length) html += '<ul class="rchips">' + nHit.map(function(e){ return chipHtml(e, mine); }).join('') + '</ul>';
+    else html += '<p class="rempty">' + (none.length ? '조건에 맞는 멤버가 없습니다.' : '전원 신청 완료 · 이제 팀짜기로 넘어가면 됩니다.') + '</p>';
+    html += '</li>';
+  }
+
+  $('#roster').innerHTML = html || '<li class="rempty">조건에 맞는 회원이 없습니다.</li>';
+}
+/* 신청 그룹: 기존 카드 형태 */
+function mrowHtml(e, st, mine){
+  var sub = e.guest ? (TIER_NAME[e.tier]||'미배치')+' · '+e.pos : (e.pos||'')+(e.team&&e.team!=='용병'?' · '+shortTeam(e.team):'');
+  return '<li class="mrow '+(st?'st-'+st:'')+'" data-key="'+esc(e.key)+'">'
+    + '<span class="tier '+tCls(e.tier)+'">'+esc(tierLabel(e.tier))+'</span>'
+    + '<div class="mwho">'
+    +   '<div class="mline"><span class="mname">'+esc(e.name)+'</span>'+tagsHtml(e, mine)+'</div>'
+    +   '<div class="msub">'+esc(e.riot)+' · '+esc(sub)+'</div>'
+    + '</div>'
+    + '<div class="mact">'
+    +   '<button class="chip '+(st==='in'?'in-on':'')+'" data-act="in" aria-pressed="'+(st==='in')+'">참가</button>'
+    +   '<button class="chip '+(st==='wait'?'wait-on':'')+'" data-act="wait" aria-pressed="'+(st==='wait')+'">대기</button>'
+    +   (e.guest ? '<button class="mdel" data-act="del" aria-label="용병 삭제">×</button>' : '')
+    + '</div></li>';
+}
+/* 미신청 그룹: 이름·티어·소속 칩 (누르면 바로 참가 신청) */
+function chipHtml(e, mine){
+  var sub = e.guest ? (TIER_NAME[e.tier]||'미배치')+' · '+e.pos : (shortTeam(e.team||'') || e.pos || '');
+  return '<li class="mchip" data-key="'+esc(e.key)+'">'
+    + '<button class="cbtn" type="button" data-act="in" aria-label="'+esc(e.name)+' 참가 신청">'
+    +   '<span class="tier '+tCls(e.tier)+'">'+esc(tierLabel(e.tier))+'</span>'
+    +   '<span class="cwho"><span class="cname">'+esc(e.name)+tagsHtml(e, mine)+'</span><span class="csub">'+esc(sub)+'</span></span>'
+    +   '<span class="cplus">+</span>'
+    + '</button>'
+    + (e.guest ? '<button class="mdel" data-act="del" aria-label="용병 삭제">×</button>' : '')
+    + '</li>';
+}
+function tagsHtml(e, mine){
+  return (e.guest?'<span class="gtag">용병</span>':'')
+    + (e.name==='배준혁'?'<span class="gtag">운영</span>':'')
+    + ((mine && e.name===mine)?'<span class="gtag">나</span>':'');
 }
 function tCls(t){ return t==='-' ? 't-G' : 't-'+String(t).replace('~',''); }
 function tierLabel(t){ return t==='G~P' ? 'G~P' : (t==='-' ? '?' : t); }
@@ -1902,7 +1968,11 @@ function toggleFor(e, act){
   }
 }
 
-$('#q').addEventListener('input', function(){ q = this.value; renderRoster(); });
+$('#q').addEventListener('input', function(ev){
+  var el = (ev && ev.target && ev.target.value != null) ? ev.target : $('#q');
+  q = el ? (el.value || '') : '';
+  renderRoster();
+});
 $('#seg').addEventListener('click', function(ev){
   var b = ev.target.closest('button[data-f]');
   if (!b) return;
@@ -2040,7 +2110,15 @@ document.addEventListener('visibilitychange', function(){ if (!document.hidden){
 setInterval(function(){ $('#countdown').textContent = countdownText(); }, 30000);
 
 /* boot */
-try{ window.__portal = { kidHash:kidHash, kk:kkGet, redirect:KAKAO_REDIRECT, accounts:function(){ return ACCOUNTS; } }; }catch(e){}
+try{ window.__portal = { kidHash:kidHash, kk:kkGet, redirect:KAKAO_REDIRECT, accounts:function(){ return ACCOUNTS; },
+  groups:function(){
+    var s = snapshot(), g = {in:[], wait:[], none:[]};
+    s.all.forEach(function(e){
+      var st = stateOf(e.key, s);
+      g[st === 'in' ? 'in' : (st === 'wait' ? 'wait' : 'none')].push(e.name);
+    });
+    return g;
+  } }; }catch(e){}
 render();
 go(activeTab);
 kkHandleCallback();
