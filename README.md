@@ -41,7 +41,8 @@ https://ktongue.github.io/Portal-2130-beta/?api=https://script.google.com/macros
 
 카카오 JavaScript 키(`index.html` 의 `KAKAO_JS_KEY`)만으로 동작합니다. 서버·REST 키·client_secret 이 필요 없습니다.
 
-1. `카카오로 1초 로그인` → `https://kauth.kakao.com/oauth/authorize?client_id=<JS키>&redirect_uri=<이 페이지 주소>&response_type=code&scope=profile_nickname`
+1. `카카오로 1초 로그인` → `https://kauth.kakao.com/oauth/authorize?client_id=<JS키>&redirect_uri=<등록 주소>&response_type=code&scope=profile_nickname`
+   - `redirect_uri` 는 **`KAKAO_REDIRECT_FIXED` = `https://ktongue.github.io/Portal-2130-beta/` 고정값**입니다. 카톡방 공유 링크가 대소문자(`portal-2130-beta`)·`/index.html`·끝 슬래시 없음 등으로 조금 달라도 항상 이 주소로 왕복해 `KOE006`(등록되지 않은 redirect_uri)을 막습니다. 로컬(localhost 등)에서 열 때만 열린 주소를 그대로 씁니다.
 2. 카카오가 `?code=…` 를 붙여 이 페이지로 돌려보내면, 브라우저가 `https://kauth.kakao.com/oauth/token` 에 `grant_type=authorization_code` + `client_id` + `redirect_uri` + `code` 로 토큰을 받습니다(kauth 가 CORS 를 열어 두고, client_secret 은 앱 기본값이 '사용 안 함'이라 없이 동작).
 3. `https://kapi.kakao.com/v2/user/me` 로 카카오ID·닉네임을 받아 `localStorage` 에 보관 → 재방문 시 자동 로그인 유지(헤더에서 로그아웃).
 4. 처음 한 번, 카카오 닉네임이 `명단` 의 이름과 같으면 그 이름을 추천하고, 아니면 명단에서 본인 이름을 고르거나 「신규 참가자로 등록」할 수 있습니다. 연결은 `베타_계정` 에 저장되어 **다른 기기에서 같은 카카오 계정으로 로그인해도 자동 복원**됩니다.
