@@ -277,10 +277,10 @@ input,select,textarea{font:inherit;color:inherit}
 .mcard .mrow1{display:flex;align-items:center;gap:5px;width:100%;min-width:0}
 .mcard .mk{font-size:13px;line-height:1;flex:0 0 auto}
 .mcard .mt{font-size:12.5px;font-weight:700;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1}
-.mcard .md{font-family:'JetBrains Mono',monospace;font-size:10.5px;color:var(--ink-3);white-space:nowrap}
+.mcard .md{font-family:'JetBrains Mono',monospace;font-size:10.5px;color:var(--ink-3);white-space:nowrap;display:flex;align-items:center;gap:4px}
 .mcard .mc{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--ink-2);margin-top:2px}
 .mcard .mc b{color:var(--mint);font-weight:700}
-.mcard .msrc{position:absolute;top:7px;right:8px;font-size:8.5px;font-weight:700;letter-spacing:.04em;color:var(--ink-3);border:1px solid var(--line);border-radius:4px;padding:0 3px;background:var(--panel-2)}
+.mcard .msrc{font-style:normal;font-size:8.5px;font-weight:700;letter-spacing:.04em;color:var(--ink-3);border:1px solid var(--line);border-radius:4px;padding:0 3px;background:var(--panel-2);flex:0 0 auto}
 .mcard.on{border-color:var(--line-gold);background:linear-gradient(160deg,rgba(200,155,60,.18),rgba(200,155,60,.04) 60%),var(--panel)}
 .mcard.on .mt{color:var(--gold-bright)}
 .mcard.on .md{color:var(--ink-2)}
@@ -1048,11 +1048,10 @@ function renderMatchBar(){
   var html = matches.map(function(m){
     var c = countFor(m.id);
     var on = m.id === curMatchId;
-    var src = m.source === 'schedule' ? '<span class="msrc">시트</span>' : '';
+    var src = m.source === 'schedule' ? '<i class="msrc">시트</i>' : '';
     return '<button class="mcard'+(on?' on':'')+'" type="button" data-mid="'+esc(m.id)+'" aria-pressed="'+(on?'true':'false')+'">'
-      + src
       + '<span class="mrow1"><span class="mk">'+kindEmoji(m.kind)+'</span><span class="mt">'+esc(m.title)+'</span></span>'
-      + '<span class="md">'+esc(matchWhenLabel(m))+'</span>'
+      + '<span class="md">'+esc(matchWhenLabel(m))+src+'</span>'
       + '<span class="mc"><b>'+c.in+'</b>/'+MAX+(c.wait ? ' · 대기 '+c.wait : '')+'</span>'
       + '</button>';
   }).join('');
