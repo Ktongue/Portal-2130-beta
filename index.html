@@ -1387,14 +1387,20 @@ var KAUTH_AUTHORIZE = 'https://kauth.kakao.com/oauth/authorize';
 var KAUTH_TOKEN = 'https://kauth.kakao.com/oauth/token';
 var KAPI_ME = 'https://kapi.kakao.com/v2/user/me';
 var KK_KEY = 'p1130.kakao', KK_STATE = 'p1130.kakao.state', KK_NOSCOPE = 'p1130.kakao.noscope';
+/* 카카오 콘솔에 등록된 Redirect URI 는 이 한 주소뿐입니다. 열린 주소 글자가 조금이라도 다르면
+   (대소문자 portal-2130-beta, /index.html, 끝 슬래시 없음, 인앱 브라우저 프록시 경로 등)
+   카카오가 KOE006(등록되지 않은 redirect_uri)으로 거절하므로, 배포 주소로 열렸을 때는
+   무조건 이 고정값을 씁니다. 로컬·테스트(localhost 등)에서만 열린 주소를 그대로 씁니다. */
+var KAKAO_REDIRECT_FIXED = 'https://ktongue.github.io/Portal-2130-beta/';
 var KAKAO_REDIRECT = (function(){
   try{
-    var origin = String(location.origin || ''), path = String(location.pathname || '');
-    if (!/^https?:\/\//.test(origin) || !path || path.indexOf('undefined') === 0) return 'https://ktongue.github.io/Portal-2130-beta/';
+    var origin = String(location.origin || '').toLowerCase(), path = String(location.pathname || '');
+    if (origin === 'https://ktongue.github.io' || /\/portal-2130-beta(\/|$)/i.test(path)) return KAKAO_REDIRECT_FIXED;
+    if (!/^https?:\/\//.test(origin) || !path || path.indexOf('undefined') === 0) return KAKAO_REDIRECT_FIXED;
     var p = (origin + path).replace(/index\.html?$/i, '');
     if (p.slice(-1) !== '/') p += '/';
     return p;
-  }catch(e){ return 'https://ktongue.github.io/Portal-2130-beta/'; }
+  }catch(e){ return KAKAO_REDIRECT_FIXED; }
 })();
 var ACCOUNTS = [];        // 시트 「베타_계정」의 공개용 요약 [{h,n,o,at}]
 var stateLoaded = false, kkPending = false, kkPickerOpen = false;
