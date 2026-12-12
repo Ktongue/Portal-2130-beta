@@ -1704,8 +1704,8 @@ function renderTeam(){
   var L = lanesOf(sp);
   var lCls, lName;
   if (L.max < 10){ lCls='s-perfect'; lName='맞라인 팽팽'; }
-  else if (L.max < 16){ lCls='s-good'; lName='맞라인 고름'; }
-  else if (L.max < 24){ lCls='s-warn'; lName='한 라인 기움'; }
+  else if (L.max < 18){ lCls='s-good'; lName='맞라인 고름'; }
+  else if (L.max < 26){ lCls='s-warn'; lName='한 라인 기움'; }
   else { lCls='s-bad'; lName='라인 붕괴'; }
 
   var html = '<div class="card bal-card" style="margin-top:10px">'
@@ -1724,7 +1724,7 @@ function renderTeam(){
 
   html += '<div class="teams">'+teamCard('blue','블루팀',sp.slotsB,sp.pb,sp.blue,'')+teamCard('red','레드팀',sp.slotsR,sp.pr,sp.red,'')+'</div>';
 
-  var bench = sel.filter(function(e){ return sp.blue.indexOf(e) < 0 && sp.red.indexOf(e) < 0; });
+  var bench = benchOf(sp, sel);
   if (bench.length) html += '<p class="bench">이번 조합 제외: <b>'+bench.map(function(e){ return esc(e.name); }).join(', ')+'</b></p>';
 
   html += '<div class="actions">'
@@ -1781,6 +1781,12 @@ function teamCard(cls, name, slots, total, team, extra){
 }
 
 /* ============ copy ============ */
+/* 이번 조합에 못 들어간 사람 (entry 는 화면을 그릴 때마다 새 객체라 key 로 비교한다) */
+function benchOf(sp, sel){
+  var inPlay = {};
+  sp.blue.concat(sp.red).forEach(function(e){ inPlay[e.key] = 1; });
+  return sel.filter(function(e){ return !inPlay[e.key]; });
+}
 function buildTeamText(sp){
   var cm = curMatch();
   var lines = [];
@@ -1799,9 +1805,7 @@ function buildTeamText(sp){
     var e = sp.slotsR[pos];
     lines.push('  '+pos+' '+(e? e.name+' ('+tierLabel(e.tier)+')' : '—'));
   });
-  var bench = sp.blue.concat(sp.red).length < selectedEntries().length
-    ? selectedEntries().filter(function(e){ return sp.blue.indexOf(e)<0 && sp.red.indexOf(e)<0; })
-    : [];
+  var bench = benchOf(sp, selectedEntries());
   if (bench.length) lines.push('\n⏸ 대기 ' + bench.map(function(e){ return e.name; }).join(', '));
   lines.push('────────────');
   var L = lanesOf(sp);
