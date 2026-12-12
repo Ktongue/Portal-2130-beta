@@ -257,6 +257,21 @@ function readConfig() {
   return out;
 }
 
+/**
+ * 시트 시간대. 시트의 시간/날짜 셀은 「시트 시간대」로 해석되므로,
+ * Date 값을 읽을 때는 TZ(서울)가 아니라 시트 시간대로 표시해야 어긋나지 않는다.
+ * (시트 시간대가 America/Los_Angeles 이고 스크립트 시간대가 서울이면
+ *  21:30 이 13:57 처럼 16시간 27분 밀려 보이던 원인)
+ */
+function sheetTimeZone() {
+  try {
+    var tz = ss().getSpreadsheetTimeZone();
+    return tz || TZ;
+  } catch (err) {
+    return TZ;
+  }
+}
+
 function setConfig(key, value) {
   var sh = ensureSheet(SH.cfg, CFG_HEADERS);
   var last = sh.getLastRow();
@@ -666,7 +681,7 @@ function nowText() {
 
 function dateStr(v) {
   if (v === null || v === undefined || v === '') return '';
-  if (v instanceof Date) return Utilities.formatDate(v, TZ, 'yyyy-MM-dd');
+  if (v instanceof Date) return Utilities.formatDate(v, sheetTimeZone(), 'yyyy-MM-dd');
   var s = String(v).trim();
   var m = s.match(/^(\d{4})[-\/.](\d{1,2})[-\/.](\d{1,2})/);
   if (m) return m[1] + '-' + pad2(Number(m[2])) + '-' + pad2(Number(m[3]));
@@ -677,7 +692,7 @@ function dateStr(v) {
 
 function timeStr(v) {
   if (v === null || v === undefined || v === '') return '';
-  if (v instanceof Date) return Utilities.formatDate(v, TZ, 'HH:mm');
+  if (v instanceof Date) return Utilities.formatDate(v, sheetTimeZone(), 'HH:mm');
   if (typeof v === 'number' && v >= 0 && v < 1) {
     var mins = Math.round(v * 24 * 60);
     return pad2(Math.floor(mins / 60) % 24) + ':' + pad2(mins % 60);
