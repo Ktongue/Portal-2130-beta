@@ -292,6 +292,18 @@ input,select,textarea{font:inherit;color:inherit}
 }
 .madd .plus{width:16px;height:16px;border-radius:5px;border:1px solid rgba(10,200,185,.55);display:grid;place-items:center;font-size:11px;line-height:1}
 .mbar-note{font-size:10.5px;color:var(--ink-3);padding:2px 3px 0;line-height:1.5}
+/* 모바일: 카드가 2개 이하일 때 카드 폭을 나눠 써서 카드 + '벙개 열기'가 한 줄에 다 보이게 */
+@media (max-width:560px){
+  .mbar{gap:6px;padding:10px 0 2px;margin:0}
+  .mcard{min-width:130px;padding:8px 9px;border-radius:12px}
+  .mcard .mt{font-size:12px}
+  .mcard .md{font-size:10px;gap:3px}
+  .mcard.on::after{left:9px;right:9px}
+  .madd{padding:8px 9px;font-size:11.5px;gap:4px}
+  .madd .plus{width:14px;height:14px;font-size:10px}
+  .mbar.fit .mcard{flex:1 1 130px;min-width:0;max-width:none}
+  .mbar.fit .madd{min-width:0;flex:0 0 auto}
+}
 
 /* 새 벙개 열기 시트 */
 .mmform{display:grid;grid-template-columns:1fr;gap:8px}
@@ -1045,6 +1057,8 @@ function renderMatchBar(){
   var box = $('#matchBar');
   if (!box) return;
   ensureMatches();
+  // 카드가 2개 이하면 모바일에서 한 줄에 다 들어가도록 폭을 나눠 쓴다(3개 이상이면 기존처럼 가로 스크롤)
+  box.classList.toggle('fit', matches.length <= 2);
   var html = matches.map(function(m){
     var c = countFor(m.id);
     var on = m.id === curMatchId;
