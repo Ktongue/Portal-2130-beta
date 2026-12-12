@@ -13,7 +13,7 @@
  *           - 없으면 첫 실행 때 자동으로 만들어집니다.
  *
  * ■ 멀티 매치(2026-12-12)
- *   - 「베타_매치」 탭에 여러 매치(주말 벙개·점심 오프내전 등)를 쌓고,
+ *   - 「베타_매치」 탭에 여러 매치(온라인·점심 오프내전 등)를 쌓고,
  *     「일정확인」 탭의 예정 행사(예: 12/23 점심 오프 모임)는 자동으로 매치 목록에 섞어 보여 줍니다.
  *   - 「베타_신청」·「베타_MVP」의 마지막 열 「매치ID」로 매치별 신청·투표를 구분합니다.
  *     매치ID 가 비어 있는 예전 행은 전부 기본 매치(id=base, 「베타_설정」의 날짜·시간)로 봅니다.
@@ -661,14 +661,14 @@ function normalizeKind(v) {
 function kindTitle(kind) {
   if (kind === '오프') return '오프 내전';
   if (kind === '정기') return '정기 내전';
-  return '벙개';
+  return '온라인';
 }
 
 function baseMatch(cfg) {
   var date = cfg.date || todayStr();
   var time = cfg.time || '21:30';
-  var kind = normalizeKind(cfg.kind || (isWeekend(date) ? '벙개' : '정기'));
-  var title = str(cfg.title) || (kind === '벙개' ? '주말 벙개' : kindTitle(kind));
+  var kind = normalizeKind(cfg.kind || '벙개');
+  var title = str(cfg.title) || kindTitle(kind);
   return {
     id: BASE_MATCH_ID, title: title, kind: kind, date: date, time: time,
     place: str(cfg.place), status: 'open', created: 0,

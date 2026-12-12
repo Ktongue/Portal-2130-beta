@@ -444,6 +444,15 @@ input,select,textarea{font:inherit;color:inherit}
 .blabels b{font-family:'JetBrains Mono',monospace;font-size:12.5px}
 .blabels .bl b{color:var(--blue)}
 .blabels .rd b{color:var(--red)}
+.lanegrid{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin-top:11px}
+.lanecell{background:var(--panel-2);border:1px solid var(--line-soft);border-radius:9px;padding:5px 2px 4px;text-align:center;min-width:0}
+.lanecell .lp{display:block;font-family:'Barlow Condensed',sans-serif;font-size:10px;letter-spacing:.09em;color:var(--ink-3);text-transform:uppercase;line-height:1.3}
+.lanecell .lg{display:block;font-family:'JetBrains Mono',monospace;font-size:11.5px;font-weight:700;line-height:1.45;white-space:nowrap}
+.lanecell .lg.up{color:var(--blue)}
+.lanecell .lg.dn{color:var(--red)}
+.lanecell .lg.even{color:var(--ink-2)}
+.lanenote{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:9px 0 0;font-size:11px;color:var(--ink-3)}
+.lanenote b{font-family:'JetBrains Mono',monospace;font-size:12.5px;color:var(--ink-2);font-weight:700}
 .teams{display:grid;grid-template-columns:1fr;gap:10px;margin-top:10px}
 .team{border-radius:16px;border:1px solid var(--line);padding:12px 12px 6px;position:relative;overflow:hidden;background:var(--panel)}
 .team.blue{border-color:rgba(74,134,255,.34);background:linear-gradient(180deg,rgba(74,134,255,.10),var(--panel) 58%)}
@@ -871,16 +880,15 @@ details.formula .fx code{font-family:'JetBrains Mono',monospace;color:var(--gold
   <div class="sheet">
     <div class="sheet-top"><b>새 벙개 열기</b><button data-mmclose="1">닫기</button></div>
     <div class="mmform">
-      <label>제목<input id="mmTitle" maxlength="30" placeholder="예: 주말 벙개" autocomplete="off"></label>
+      <label>제목<input id="mmTitle" maxlength="30" placeholder="예: 온라인" autocomplete="off"></label>
       <div class="row">
         <label>날짜<input id="mmDate" type="date"></label>
         <label>시간<input id="mmTime" type="time"></label>
       </div>
       <label>유형
         <select id="mmKind">
-          <option value="벙개">⚡ 벙개</option>
+          <option value="벙개">⚡ 온라인</option>
           <option value="오프">🏢 오프내전</option>
-          <option value="정기">🏆 정기전</option>
         </select>
       </label>
       <label>메모 · 장소<input id="mmPlace" maxlength="40" placeholder="예: 을지로 65 T타워 근처" autocomplete="off"></label>
@@ -919,7 +927,7 @@ var API = (function(){
 })();
 
 /* ============ 데이터 (Google Sheets 'Portal 1130' 실데이터) ============ */
-var MEMBERS = [{"n": "고은산","riot": "짱센검은강아지#0408","tier": "E","mbti": "ENTP","pos": "탑/서폿","team": "제국의 명령 팀","rank": 24,"g": 7,"w": 3,"l": 4,"pt": -1,"kda": 2.67,"dd": 22,"pw": {"탑": 0.4,"원딜": 0.5}},{"n": "김도현","riot": "도레미도도한도현#kr1","tier": "S","mbti": "INTP","pos": "서폿","team": "마법공학 로켓벨트 팀","rank": 14,"g": 4,"w": 2,"l": 2,"pt": 0,"kda": 3.94,"dd": 13,"pw": {"서폿": 0.5}},{"n": "김미래","riot": "몽글몽글토스트#kr1","tier": "B","mbti": "ENFP","pos": "탑","team": "크라켄 학살자 팀","rank": 19,"g": 2,"w": 1,"l": 1,"pt": 0,"kda": 1.07,"dd": 6,"pw": {"탑": 0.5}},{"n": "김영현","riot": "꾸갓의위엄#kr1","tier": "E","mbti": "INFJ","pos": "정글/미드","team": "크라켄 학살자 팀","rank": 1,"g": 25,"w": 16,"l": 9,"pt": 7,"kda": 3.99,"dd": 78,"pw": {"정글": 0.64}},{"n": "김재현","riot": "기업재무#kr2","tier": "P","mbti": "ENTP","pos": "정글/서폿","team": "마법공학 로켓벨트 팀","rank": 25,"g": 4,"w": 1,"l": 3,"pt": -2,"kda": 3.76,"dd": 13,"pw": {"정글": 0.0,"서폿": 0.3333}},{"n": "김지영","riot": "별빛이내린다#은하수","tier": "S","mbti": "ENTJ","pos": "전 포지션","team": "제국의 명령 팀","rank": 27,"g": 8,"w": 3,"l": 5,"pt": -2,"kda": 2.15,"dd": 25,"pw": {"정글": 1.0,"미드": 0.5,"원딜": 0.0,"서폿": 0.0}},{"n": "김탁훈","riot": "대장김탁훈#kr1","tier": "D","mbti": "ESTJ","pos": "서폿/미드/원딜","team": "크라켄 학살자 팀","rank": 7,"g": 21,"w": 12,"l": 9,"pt": 3,"kda": 3.14,"dd": 66,"pw": {"탑": 1.0,"정글": 0.0,"미드": 0.6,"서폿": 0.5}},{"n": "박시현","riot": "화프니#kt1","tier": "P","mbti": "ESFJ","pos": "탑/정글/원딜","team": "제국의 명령 팀","rank": 2,"g": 14,"w": 10,"l": 4,"pt": 6,"kda": 2.76,"dd": 44,"pw": {"탑": 0.7778,"정글": 0.5,"원딜": 0.6667}},{"n": "박지원","riot": "퍼블먹으면진다#kr1","tier": "P","mbti": "ENTJ","pos": "서폿/미드","team": "크라켄 학살자 팀","rank": 4,"g": 5,"w": 5,"l": 0,"pt": 5,"kda": 4.44,"dd": 16,"pw": {"미드": 1.0,"서폿": 1.0}},{"n": "배준혁","riot": "Ktongue#kr1","tier": "S","mbti": "INSTJ","pos": "정글/원딜/서폿","team": "크라켄 학살자 팀","rank": 3,"g": 32,"w": 19,"l": 13,"pt": 6,"kda": 2.19,"dd": 100,"pw": {"탑": 0.375,"정글": 0.625,"원딜": 0.6875}},{"n": "백지선","riot": "단밥#kr1","tier": "-","mbti": "ENTP","pos": "서폿/정글","team": "제국의 명령 팀","rank": 16,"g": 10,"w": 5,"l": 5,"pt": 0,"kda": 1.88,"dd": 31,"pw": {"서폿": 0.5}},{"n": "서승연","riot": "연승연승#ysys","tier": "P","mbti": "ESTJ","pos": "서폿/탑","team": "마법공학 로켓벨트 팀","rank": 5,"g": 13,"w": 9,"l": 4,"pt": 5,"kda": 2.42,"dd": 41,"pw": {"탑": 0.5,"미드": 1.0,"서폿": 0.75}},{"n": "설석원","riot": "난오늘도술을마셔/kr1","tier": "P","mbti": "INFP","pos": "서폿/원딜","team": "마법공학 로켓벨트 팀","rank": 6,"g": 30,"w": 17,"l": 13,"pt": 4,"kda": 2.24,"dd": 94,"pw": {"탑": 0.0,"미드": 0.6667,"원딜": 0.5,"서폿": 0.6}},{"n": "손누리","riot": "뀨뀨뀨규규규#kr1","tier": "S","mbti": "ESFJ","pos": "원딜","team": "크라켄 학살자 팀","rank": 15,"g": 12,"w": 6,"l": 6,"pt": 0,"kda": 2.11,"dd": 38,"pw": {"원딜": 0.5}},{"n": "송영진","riot": "김치피자탕수육#0407","tier": "G","mbti": "INTP","pos": "탑","team": "마법공학 로켓벨트 팀","rank": 12,"g": 11,"w": 6,"l": 5,"pt": 1,"kda": 2.4,"dd": 34,"pw": {"탑": 0.5556,"원딜": 0.5}},{"n": "신덕영","riot": "일단박고생각하는편#9087","tier": "B","mbti": "ESTJ","pos": "탑/서폿","team": "제국의 명령 팀","rank": 11,"g": 11,"w": 6,"l": 5,"pt": 1,"kda": 3.12,"dd": 34,"pw": {"탑": 0.6667,"서폿": 0.4}},{"n": "안지용","riot": "앙을끝생존입니다#3776","tier": "S","mbti": "ESFJ","pos": "원딜/서폿","team": "마법공학 로켓벨트 팀","rank": 17,"g": 2,"w": 1,"l": 1,"pt": 0,"kda": 1.84,"dd": 6,"pw": {"원딜": 0.5}},{"n": "양기열","riot": "T1 Salmon#1208","tier": "S","mbti": "INFP","pos": "원딜","team": "마법공학 로켓벨트 팀","rank": 20,"g": 0,"w": 0,"l": 0,"pt": 0,"kda": 0.0,"dd": 0,"pw": {}},{"n": "위주연","riot": "롤에눈뜬주연#kr1","tier": "B","mbti": "ENTP","pos": "원딜/서폿","team": "마법공학 로켓벨트 팀","rank": 13,"g": 5,"w": 3,"l": 2,"pt": 1,"kda": 1.92,"dd": 16,"pw": {"원딜": 0.6}},{"n": "이도현","riot": "박보검송강이도현#9885","tier": "E","mbti": "INFJ","pos": "전 포지션","team": "마법공학 로켓벨트 팀","rank": 8,"g": 24,"w": 13,"l": 11,"pt": 2,"kda": 2.24,"dd": 75,"pw": {"탑": 0.75,"정글": 0.5,"미드": 0.4444,"원딜": 0.6}},{"n": "이동훈","riot": "돌잡이장미꽃#rose","tier": "M","mbti": "INTP","pos": "서폿/미드","team": "마법공학 로켓벨트 팀","rank": 10,"g": 3,"w": 2,"l": 1,"pt": 1,"kda": 3.27,"dd": 9,"pw": {"탑": 0.6667}},{"n": "이석주","riot": "인사하면차단#kr1","tier": "E","mbti": "ISTJ","pos": "정글","team": "마법공학 로켓벨트 팀","rank": 20,"g": 0,"w": 0,"l": 0,"pt": 0,"kda": 0.0,"dd": 0,"pw": {}},{"n": "이희찬","riot": "Soul Free#BES","tier": "P","mbti": "ENTP","pos": "미드","team": "제국의 명령 팀","rank": 26,"g": 12,"w": 5,"l": 7,"pt": -2,"kda": 2.4,"dd": 38,"pw": {"미드": 0.4167}},{"n": "임소연","riot": "롤에눈뜬소연#8079","tier": "-","mbti": "ENFJ","pos": "미드","team": "크라켄 학살자 팀","rank": 28,"g": 4,"w": 1,"l": 3,"pt": -2,"kda": 1.33,"dd": 13,"pw": {"미드": 0.25}},{"n": "임재준","riot": "하와히#kr1","tier": "G","mbti": "ENFP","pos": "원딜","team": "마법공학 로켓벨트 팀","rank": 20,"g": 0,"w": 0,"l": 0,"pt": 0,"kda": 0.0,"dd": 0,"pw": {}},{"n": "조민구","riot": "mamorumg#KR1","tier": "G~P","mbti": "ENFP","pos": "탑","team": "마법공학 로켓벨트 팀","rank": 18,"g": 2,"w": 1,"l": 1,"pt": 0,"kda": 1.54,"dd": 6,"pw": {"탑": 0.5}},{"n": "최경현","riot": "노벰버#kr1","tier": "B","mbti": "ISFJ","pos": "서폿","team": "마법공학 로켓벨트 팀","rank": 20,"g": 0,"w": 0,"l": 0,"pt": 0,"kda": 0.0,"dd": 0,"pw": {}},{"n": "최창림","riot": "당신이희망입니다#kr1","tier": "E","mbti": "ISTJ","pos": "원딜/미드/정글","team": "제국의 명령 팀","rank": 9,"g": 13,"w": 7,"l": 6,"pt": 1,"kda": 3.62,"dd": 41,"pw": {"정글": 0.4444,"미드": 1.0,"원딜": 0.5}}];
+var MEMBERS = [{"n": "고은산","riot": "짱센검은강아지#0408","tier": "E","mbti": "ENTP","pos": "탑/서폿","team": "제국의 명령 팀","rank": 24,"g": 7,"w": 3,"l": 4,"pt": -1,"kda": 2.67,"dd": 22,"pw": {"탑": 0.4,"원딜": 0.5}},{"n": "김도현","riot": "도레미도도한도현#kr1","tier": "S","mbti": "INTP","pos": "서폿","team": "마법공학 로켓벨트 팀","rank": 14,"g": 4,"w": 2,"l": 2,"pt": 0,"kda": 3.94,"dd": 13,"pw": {"서폿": 0.5}},{"n": "김미래","riot": "몽글몽글토스트#kr1","tier": "B","mbti": "ENFP","pos": "탑","team": "크라켄 학살자 팀","rank": 19,"g": 2,"w": 1,"l": 1,"pt": 0,"kda": 1.07,"dd": 6,"pw": {"탑": 0.5}},{"n": "김영현","riot": "꾸갓의위엄#kr1","tier": "E","mbti": "INFJ","pos": "정글/미드","team": "크라켄 학살자 팀","rank": 1,"g": 25,"w": 16,"l": 9,"pt": 7,"kda": 3.99,"dd": 78,"pw": {"정글": 0.64}},{"n": "김재현","riot": "기업재무#kr2","tier": "P","mbti": "ENTP","pos": "정글/서폿","team": "마법공학 로켓벨트 팀","rank": 25,"g": 4,"w": 1,"l": 3,"pt": -2,"kda": 3.76,"dd": 13,"pw": {"정글": 0.0,"서폿": 0.3333}},{"n": "김지영","riot": "별빛이내린다#은하수","tier": "S","mbti": "ENTJ","pos": "전 포지션","team": "제국의 명령 팀","rank": 27,"g": 8,"w": 3,"l": 5,"pt": -2,"kda": 2.15,"dd": 25,"pw": {"정글": 1.0,"미드": 0.5,"원딜": 0.0,"서폿": 0.0}},{"n": "김탁훈","riot": "대장김탁훈#kr1","tier": "D","mbti": "ESTJ","pos": "서폿/미드/원딜","team": "크라켄 학살자 팀","rank": 7,"g": 21,"w": 12,"l": 9,"pt": 3,"kda": 3.14,"dd": 66,"pw": {"탑": 1.0,"정글": 0.0,"미드": 0.6,"서폿": 0.5}},{"n": "박시현","riot": "화프니#kt1","tier": "P","mbti": "ESFJ","pos": "탑/정글/원딜","team": "제국의 명령 팀","rank": 2,"g": 14,"w": 10,"l": 4,"pt": 6,"kda": 2.76,"dd": 44,"pw": {"탑": 0.7778,"정글": 0.5,"원딜": 0.6667}},{"n": "박지원","riot": "퍼블먹으면진다#kr1","tier": "P","mbti": "ENTJ","pos": "서폿/미드","team": "크라켄 학살자 팀","rank": 4,"g": 5,"w": 5,"l": 0,"pt": 5,"kda": 4.44,"dd": 16,"pw": {"미드": 1.0,"서폿": 1.0}},{"n": "배준혁","riot": "Ktongue#kr1","tier": "S","mbti": "INSTJ","pos": "정글/원딜/서폿","team": "크라켄 학살자 팀","rank": 3,"g": 32,"w": 19,"l": 13,"pt": 6,"kda": 2.19,"dd": 100,"pw": {"탑": 0.375,"정글": 0.625,"원딜": 0.6875}},{"n": "백지선","riot": "단밥#kr1","tier": "-","mbti": "ENTP","pos": "서폿/정글","team": "제국의 명령 팀","rank": 16,"g": 10,"w": 5,"l": 5,"pt": 0,"kda": 1.88,"dd": 31,"pw": {"서폿": 0.5}},{"n": "서승연","riot": "연승연승#ysys","tier": "P","mbti": "ESTJ","pos": "서폿/미드/탑","team": "마법공학 로켓벨트 팀","rank": 5,"g": 13,"w": 9,"l": 4,"pt": 5,"kda": 2.42,"dd": 41,"pw": {"탑": 0.5,"미드": 1.0,"서폿": 0.75}},{"n": "설석원","riot": "난오늘도술을마셔/kr1","tier": "P","mbti": "INFP","pos": "서폿/원딜","team": "마법공학 로켓벨트 팀","rank": 6,"g": 30,"w": 17,"l": 13,"pt": 4,"kda": 2.24,"dd": 94,"pw": {"탑": 0.0,"미드": 0.6667,"원딜": 0.5,"서폿": 0.6}},{"n": "손누리","riot": "뀨뀨뀨규규규#kr1","tier": "S","mbti": "ESFJ","pos": "원딜","team": "크라켄 학살자 팀","rank": 15,"g": 12,"w": 6,"l": 6,"pt": 0,"kda": 2.11,"dd": 38,"pw": {"원딜": 0.5}},{"n": "송영진","riot": "김치피자탕수육#0407","tier": "G","mbti": "INTP","pos": "탑","team": "마법공학 로켓벨트 팀","rank": 12,"g": 11,"w": 6,"l": 5,"pt": 1,"kda": 2.4,"dd": 34,"pw": {"탑": 0.5556,"원딜": 0.5}},{"n": "신덕영","riot": "일단박고생각하는편#9087","tier": "B","mbti": "ESTJ","pos": "탑/서폿","team": "제국의 명령 팀","rank": 11,"g": 11,"w": 6,"l": 5,"pt": 1,"kda": 3.12,"dd": 34,"pw": {"탑": 0.6667,"서폿": 0.4}},{"n": "안지용","riot": "앙을끝생존입니다#3776","tier": "S","mbti": "ESFJ","pos": "원딜/서폿","team": "마법공학 로켓벨트 팀","rank": 17,"g": 2,"w": 1,"l": 1,"pt": 0,"kda": 1.84,"dd": 6,"pw": {"원딜": 0.5}},{"n": "양기열","riot": "T1 Salmon#1208","tier": "S","mbti": "INFP","pos": "원딜","team": "마법공학 로켓벨트 팀","rank": 20,"g": 0,"w": 0,"l": 0,"pt": 0,"kda": 0.0,"dd": 0,"pw": {}},{"n": "위주연","riot": "롤에눈뜬주연#kr1","tier": "B","mbti": "ENTP","pos": "원딜/서폿","team": "마법공학 로켓벨트 팀","rank": 13,"g": 5,"w": 3,"l": 2,"pt": 1,"kda": 1.92,"dd": 16,"pw": {"원딜": 0.6}},{"n": "이도현","riot": "박보검송강이도현#9885","tier": "E","mbti": "INFJ","pos": "전 포지션","team": "마법공학 로켓벨트 팀","rank": 8,"g": 24,"w": 13,"l": 11,"pt": 2,"kda": 2.24,"dd": 75,"pw": {"탑": 0.75,"정글": 0.5,"미드": 0.4444,"원딜": 0.6}},{"n": "이동훈","riot": "돌잡이장미꽃#rose","tier": "M","mbti": "INTP","pos": "서폿/미드/정글/탑/원딜","team": "마법공학 로켓벨트 팀","rank": 10,"g": 3,"w": 2,"l": 1,"pt": 1,"kda": 3.27,"dd": 9,"pw": {"탑": 0.6667}},{"n": "이석주","riot": "인사하면차단#kr1","tier": "E","mbti": "ISTJ","pos": "정글","team": "마법공학 로켓벨트 팀","rank": 20,"g": 0,"w": 0,"l": 0,"pt": 0,"kda": 0.0,"dd": 0,"pw": {}},{"n": "이희찬","riot": "Soul Free#BES","tier": "P","mbti": "ENTP","pos": "미드","team": "제국의 명령 팀","rank": 26,"g": 12,"w": 5,"l": 7,"pt": -2,"kda": 2.4,"dd": 38,"pw": {"미드": 0.4167}},{"n": "임소연","riot": "롤에눈뜬소연#8079","tier": "-","mbti": "ENFJ","pos": "미드","team": "크라켄 학살자 팀","rank": 28,"g": 4,"w": 1,"l": 3,"pt": -2,"kda": 1.33,"dd": 13,"pw": {"미드": 0.25}},{"n": "임재준","riot": "하와히#kr1","tier": "G","mbti": "ENFP","pos": "원딜","team": "마법공학 로켓벨트 팀","rank": 20,"g": 0,"w": 0,"l": 0,"pt": 0,"kda": 0.0,"dd": 0,"pw": {}},{"n": "조민구","riot": "mamorumg#KR1","tier": "G~P","mbti": "ENFP","pos": "탑","team": "마법공학 로켓벨트 팀","rank": 18,"g": 2,"w": 1,"l": 1,"pt": 0,"kda": 1.54,"dd": 6,"pw": {"탑": 0.5}},{"n": "최경현","riot": "노벰버#kr1","tier": "B","mbti": "ISFJ","pos": "서폿","team": "마법공학 로켓벨트 팀","rank": 20,"g": 0,"w": 0,"l": 0,"pt": 0,"kda": 0.0,"dd": 0,"pw": {}},{"n": "최창림","riot": "당신이희망입니다#kr1","tier": "E","mbti": "ISTJ","pos": "원딜/미드/정글","team": "제국의 명령 팀","rank": 9,"g": 13,"w": 7,"l": 6,"pt": 1,"kda": 3.62,"dd": 41,"pw": {"정글": 0.4444,"미드": 1.0,"원딜": 0.5}}];
 
 var POS = ['탑','정글','미드','원딜','서폿'];
 var MAX = 10;
@@ -959,25 +967,26 @@ $('#mDate').value = matchDate;
 $('#mTime').value = matchTime;
 
 function kindEmoji(k){ return k === '오프' ? '🏢' : (k === '정기' ? '🏆' : '⚡'); }
-function kindName(k){ return k === '오프' ? '오프내전' : (k === '정기' ? '정기전' : '벙개'); }
+function kindName(k){ return k === '오프' ? '오프내전' : (k === '정기' ? '정기전' : '온라인'); }
 function ymdToDate(ymd){
   var p = String(ymd || '').split('-');
   if (p.length < 3) return null;
   return new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
 }
-function isWeekendYmd(ymd){
-  var d = ymdToDate(ymd);
-  if (!d) return false;
-  return d.getDay() === 0 || d.getDay() === 6;
-}
 function defaultTitle(kind, date){
   if (kind === '오프') return '오프 내전';
   if (kind === '정기') return '정기 내전';
-  return isWeekendYmd(date) ? '주말 벙개' : '벙개';
+  return '온라인';
+}
+/* 예전 기본 제목(주말 벙개·오늘 벙개·벙개)은 '온라인'으로 보여 준다. 시트·서버에 옛 값이 남아 있어도 화면은 새 워딩. */
+var LEGACY_ONLINE_TITLES = {'주말 벙개':1, '주말벙개':1, '오늘 벙개':1, '오늘벙개':1, '벙개':1};
+function baseTitleFix(src, title, kind, date){
+  var t = String(title || '').trim() || defaultTitle(kind, date);
+  if ((src === 'base') && LEGACY_ONLINE_TITLES[t]) return '온라인';
+  return t;
 }
 function baseMatchLocal(){
-  var kind = isWeekendYmd(matchDate) ? '벙개' : '정기';
-  return { id:BASE_ID, title:defaultTitle(kind, matchDate), kind:kind, date:matchDate, time:matchTime,
+  return { id:BASE_ID, title:'온라인', kind:'벙개', date:matchDate, time:matchTime,
            place:'', source:'base', editable:true };
 }
 function byWhen(a, b){
@@ -1125,14 +1134,15 @@ function normMatch(m){
   var id = String((m && m.id) || BASE_ID);
   var kind = (m && m.kind) || '벙개';
   var date = String((m && m.date) || '').slice(0,10) || todayStr();
+  var src = (m && m.source) || (id === BASE_ID ? 'base' : 'match');
   return {
     id:id,
-    title:String((m && m.title) || defaultTitle(kind, date)),
+    title:baseTitleFix(src, (m && m.title), kind, date),
     kind:kind,
     date:date,
     time:String((m && m.time) || '21:30'),
     place:(m && m.place) || '',
-    source:(m && m.source) || (id === BASE_ID ? 'base' : 'match'),
+    source:src,
     editable:(m && m.editable !== undefined) ? !!m.editable : (id === BASE_ID)
   };
 }
@@ -1285,29 +1295,165 @@ function fitOf(e, pos){
   var v = e._fit[pos];
   return v == null ? 0.15 : v;
 }
-function assignTeam(team){
-  var rem = team.slice(), slots = {}, pen = 0;
-  for (var i=0;i<POS.length;i++){
-    var pos = POS[i], bi = -1, best = -1;
-    for (var j=0;j<rem.length;j++){
-      var f = fitOf(rem[j], pos);
-      if (f > best){ best = f; bi = j; }
-    }
-    if (bi >= 0){ slots[pos] = rem.splice(bi,1)[0]; pen += (1-best); }
-    else { slots[pos] = null; pen += 1; }
+/* ---- 맞라인(같은 포지션) 격차 ----
+   팀 평균 전력만 맞추면 '탑 +30pt / 서폿 -30pt' 처럼 한 라인이 터지는 조합이 1등이 된다.
+   두 팀의 포지션 배정을 함께 고르면서, 같은 라인끼리의 전력 차이(RMS·최대값)도 점수에 넣는다. */
+var FIT_W = 3.2;          /* 포지션 적합도 페널티 가중치 — 주력이 아닌 자리로 밀어내는 값을 비싸게 */
+var LANE_W_RMS = 0.50;    /* 맞라인 격차 RMS 가중치 */
+var LANE_W_MAX = 0.20;    /* 최대 맞라인 격차 가중치 */
+var _permCache = {}, _setCache = {}, _plans = {};
+
+/* 팀 인원 → 가능한 포지션 조합(빈자리 허용) */
+function posSets(n){
+  if (_setCache[n]) return _setCache[n];
+  var idx = POS.map(function(_, i){ return i; }), out = [];
+  if (n >= POS.length){ out = [idx]; }
+  else {
+    (function rec(start, cur){
+      if (cur.length === n){ out.push(cur.slice()); return; }
+      for (var i=start;i<idx.length;i++){ cur.push(idx[i]); rec(i+1, cur); cur.pop(); }
+    })(0, []);
   }
-  return {slots:slots, pen:pen, rest:rem};
+  _setCache[n] = out;
+  return out;
+}
+/* 인원 → 가능한 배치 순서(순열) */
+function permList(n){
+  if (_permCache[n]) return _permCache[n];
+  var idx = [], out = [];
+  for (var i=0;i<n;i++) idx.push(i);
+  (function rec(cur, rest){
+    if (!rest.length){ out.push(cur); return; }
+    for (var i=0;i<rest.length;i++) rec(cur.concat([rest[i]]), rest.slice(0,i).concat(rest.slice(i+1)));
+  })([], idx);
+  _permCache[n] = out;
+  return out;
+}
+/* 같은 팀(같은 멤버)의 포지션 배정 후보를 한 번만 만들어 캐시한다.
+   후보마다 적합도 페널티·라인별 전력(빈자리는 -1)·포지션/선수 인덱스를 평평한 배열로 담는다.
+   (조합이 수천 개라 후보를 매번 새로 만들면 느려진다) */
+function teamPlans(team){
+  var key = team.map(function(e){ return e.key; }).sort().join('|');
+  var hit = _plans[key];
+  if (hit) return hit;
+  var sets = posSets(team.length), perms = permList(team.length), L = POS.length, m = team.length;
+  var n = sets.length * perms.length;
+  var pen = new Float64Array(n), pw = new Float64Array(n*L);
+  var ps = new Uint8Array(n*m), od = new Uint8Array(n*m);
+  var own = [], i, j, k;
+  for (i=0;i<m;i++) own.push(powerOf(team[i]));
+  var idx = 0;
+  for (var s=0;s<sets.length;s++){
+    var set = sets[s];
+    for (var p=0;p<perms.length;p++){
+      var order = perms[p], penSum = 0, base = idx*L, ob = idx*m;
+      for (j=0;j<L;j++) pw[base+j] = -1;
+      for (k=0;k<m;k++){
+        var e = team[order[k]];
+        pw[base + set[k]] = own[order[k]];
+        penSum += 1 - fitOf(e, POS[set[k]]);
+        ps[ob+k] = set[k];
+        od[ob+k] = order[k];
+      }
+      pen[idx] = penSum;
+      idx++;
+    }
+  }
+  var res = {team:team, n:n, m:m, pen:pen, pw:pw, ps:ps, od:od};
+  _plans[key] = res;
+  return res;
+}
+/* 후보 중 가장 좋은 배정의 인덱스. oppPw(라인별 전력, 빈자리 -1)를 주면 맞라인 격차까지 본다. */
+function bestPlanIdx(T, oppPw){
+  var best = -1, bestCost = 0, L = POS.length, pen = T.pen, pw = T.pw;
+  for (var i=0;i<T.n;i++){
+    var cost = pen[i]*FIT_W, base = i*L;
+    if (oppPw){
+      var mx = 0, ss = 0, c = 0;
+      for (var j=0;j<L;j++){
+        var b = pw[base+j], r = oppPw[j];
+        if (b < 0 || r < 0) continue;
+        var d = b - r; if (d < 0) d = -d;
+        if (d > mx) mx = d; ss += d*d; c++;
+      }
+      if (c) cost += Math.sqrt(ss/c)*LANE_W_RMS + mx*LANE_W_MAX;
+    }
+    if (best < 0 || cost < bestCost){ best = i; bestCost = cost; }
+  }
+  return best;
+}
+function planPw(T, idx, out){
+  var L = POS.length, base = idx*L;
+  for (var j=0;j<L;j++) out[j] = T.pw[base+j];
+  return out;
+}
+function planSlots(T, idx){
+  var slots = {}, m = T.m, base = idx*m;
+  for (var j=0;j<POS.length;j++) slots[POS[j]] = null;
+  for (var k=0;k<m;k++) slots[POS[T.ps[base+k]]] = T.team[T.od[base+k]];
+  return slots;
+}
+function resetPlans(){ _plans = {}; }
+/* 두 팀 배정을 번갈아 다듬어(좌표 하강) 맞라인 격차가 가장 작은 배정을 찾는다.
+   블루/레드를 맞바꿔도 같은 답이 나오도록 항상 같은 쪽부터 손본다(키 순서로 정한다). */
+function canonFirst(blue, red){
+  var a = blue.map(function(e){ return e.key; }).sort(), b = red.map(function(e){ return e.key; }).sort();
+  for (var i=0;i<a.length && i<b.length;i++){
+    if (a[i] < b[i]) return true;
+    if (a[i] > b[i]) return false;
+  }
+  return a.length <= b.length;
+}
+function assignBoth(blue, red){
+  var flip = !canonFirst(blue, red);
+  var A = flip ? red : blue, B = flip ? blue : red;
+  var TA = teamPlans(A), TB = teamPlans(B);
+  var ai = bestPlanIdx(TA, null), aPw = planPw(TA, ai, []);
+  var bi = bestPlanIdx(TB, aPw), bPw = planPw(TB, bi, []);
+  for (var round=0; round<2; round++){
+    ai = bestPlanIdx(TA, bPw); planPw(TA, ai, aPw);
+    bi = bestPlanIdx(TB, aPw); planPw(TB, bi, bPw);
+  }
+  var ra = {slots:planSlots(TA, ai), pen:TA.pen[ai], pw:aPw};
+  var rb = {slots:planSlots(TB, bi), pen:TB.pen[bi], pw:bPw};
+  return flip ? {b:rb, r:ra} : {b:ra, r:rb};
+}
+/* 두 배정의 같은 라인 전력 차이(합·평균·최대·RMS) — 결과·화면용 */
+function laneGaps(bPw, rPw){
+  var gaps = [], sum = 0, mx = 0, ss = 0, n = 0;
+  for (var i=0;i<POS.length;i++){
+    var b = bPw[i], r = rPw[i];
+    if (b == null || r == null || b < 0 || r < 0){ gaps.push(null); continue; }
+    var d = Math.abs(b - r);
+    gaps.push(d); sum += d; if (d > mx) mx = d; ss += d*d; n++;
+  }
+  return {gaps:gaps, sum:sum, avg:n ? sum/n : 0, max:mx, rms:n ? Math.sqrt(ss/n) : 0, n:n};
+}
+function laneScore(L){ return L.rms*LANE_W_RMS + L.max*LANE_W_MAX; }
+/* 화면·복사에서 쓰는 라인 격차(배정 결과만 있으면 계산) */
+function lanesOf(sp){
+  if (sp.lanes) return sp.lanes;
+  var b = [], r = [];
+  for (var i=0;i<POS.length;i++){
+    b.push(sp.slotsB[POS[i]] ? powerOf(sp.slotsB[POS[i]]) : -1);
+    r.push(sp.slotsR[POS[i]] ? powerOf(sp.slotsR[POS[i]]) : -1);
+  }
+  return laneGaps(b, r);
 }
 function evalSplit(blue, red){
   var pb = 0, pr = 0, i;
   for (i=0;i<blue.length;i++) pb += powerOf(blue[i]);
   for (i=0;i<red.length;i++) pr += powerOf(red[i]);
-  var ab = assignTeam(blue), ar = assignTeam(red);
+  var asg = assignBoth(blue, red);
   var avgB = pb/Math.max(blue.length,1), avgR = pr/Math.max(red.length,1);
   var delta = Math.abs(avgB-avgR);
-  var score = delta + (ab.pen+ar.pen)*2.2;
-  return {blue:blue, red:red, pb:pb, pr:pr, avgB:avgB, avgR:avgR, delta:delta, pen:ab.pen+ar.pen,
-          score:score, slotsB:ab.slots, slotsR:ar.slots, restB:ab.rest, restR:ar.rest};
+  var pen = asg.b.pen + asg.r.pen;
+  var lanes = laneGaps(asg.b.pw, asg.r.pw);
+  var score = delta + pen*FIT_W + laneScore(lanes);
+  return {blue:blue, red:red, pb:pb, pr:pr, avgB:avgB, avgR:avgR, delta:delta, pen:pen,
+          score:score, slotsB:asg.b.slots, slotsR:asg.r.slots, lanes:lanes,
+          laneSum:lanes.sum, laneAvg:lanes.avg, laneMax:lanes.max, laneRms:lanes.rms,
+          restB:[], restR:[]};
 }
 function kCombo(arr, k){
   var out = [];
@@ -1318,7 +1464,15 @@ function kCombo(arr, k){
   return out;
 }
 function computeSplits(chosen){
-  if (chosen.length < 2) return [];
+  var out = [];
+  resetPlans();
+  eachSplit(chosen, function(sp){ out.push(sp); });
+  out.sort(function(a,b){ return a.score-b.score; });
+  return out.slice(0, 24);
+}
+/* 가능한 5:5(또는 n:n) 조합을 모두 만들어 fn 에 넘긴다 — 순위 계산과 검사가 같은 순서를 본다 */
+function eachSplit(chosen, fn){
+  if (chosen.length < 2) return;
   var pool = chosen.slice();
   var trimmed = false;
   if (pool.length > 12){
@@ -1334,7 +1488,7 @@ function computeSplits(chosen){
       return pool.filter(function(_,i){ return !ds[i]; });
     });
   }
-  var out = [], seen = {};
+  var seen = {};
   for (var s=0;s<subsets.length;s++){
     var arr = subsets[s] || pool;
     var k = Math.ceil(arr.length/2);
@@ -1348,11 +1502,11 @@ function computeSplits(chosen){
       var sig2 = red.map(function(e){ return e.key; }).sort().join(',')+'|'+blue.map(function(e){ return e.key; }).sort().join(',');
       if (seen[sig] || seen[sig2]) continue;
       seen[sig] = 1;
-      out.push(evalSplit(blue, red));
+      var sp = evalSplit(blue, red);
+      sp.trimmed = trimmed;
+      fn(sp);
     }
   }
-  out.sort(function(a,b){ return a.score-b.score; });
-  return out.slice(0, 24).map(function(sp){ sp.trimmed = trimmed; return sp; });
 }
 
 /* ============ state ============ */
@@ -1547,6 +1701,12 @@ function renderTeam(){
   else if (sp.delta < 3){ stCls='s-good'; stName='좋은 균형'; }
   else if (sp.delta < 6){ stCls='s-warn'; stName='조금 기움'; }
   else { stCls='s-bad'; stName='기울어짐'; }
+  var L = lanesOf(sp);
+  var lCls, lName;
+  if (L.max < 10){ lCls='s-perfect'; lName='맞라인 팽팽'; }
+  else if (L.max < 16){ lCls='s-good'; lName='맞라인 고름'; }
+  else if (L.max < 24){ lCls='s-warn'; lName='한 라인 기움'; }
+  else { lCls='s-bad'; lName='라인 붕괴'; }
 
   var html = '<div class="card bal-card" style="margin-top:10px">'
     + '<div class="bal-top">'
@@ -1557,6 +1717,9 @@ function renderTeam(){
     + '<div class="blabels"><span class="bl">블루 <b>'+sp.avgB.toFixed(1)+'</b></span>'
     +   '<span>'+sel.length+'명'+(cache.list.length>1?' · 조합 '+(altIdx+1)+'/'+cache.list.length:'')+'</span>'
     +   '<span class="rd"><b>'+sp.avgR.toFixed(1)+'</b> 레드</span></div>'
+    + laneRowHtml(sp, L)
+    + '<p class="lanenote"><span>맞라인 최대 <b>'+L.max.toFixed(1)+'pt</b> · 평균 '+L.avg.toFixed(1)+'pt</span>'
+    +   '<span class="bal-state '+lCls+'">'+lName+'</span></p>'
     + '</div>';
 
   html += '<div class="teams">'+teamCard('blue','블루팀',sp.slotsB,sp.pb,sp.blue,'')+teamCard('red','레드팀',sp.slotsR,sp.pr,sp.red,'')+'</div>';
@@ -1588,6 +1751,17 @@ function renderTeam(){
     if (t.closest('#btnCopy')){ doCopy(sp); return; }
     if (t.closest('[data-goto="lobby"]')){ go('lobby'); return; }
   };
+}
+function laneRowHtml(sp, L){
+  return '<div class="lanegrid">' + POS.map(function(pos, i){
+    var b = sp.slotsB[pos], r = sp.slotsR[pos], g = L.gaps[i];
+    if (!b || !r || g == null) return '<div class="lanecell"><span class="lp">'+pos+'</span><span class="lg even">—</span></div>';
+    var d = powerOf(b) - powerOf(r);
+    var cls = Math.abs(d) < 0.05 ? 'even' : (d > 0 ? 'up' : 'dn');
+    var txt = (d > 0 ? '+' : (d < 0 ? '−' : '')) + Math.abs(d).toFixed(1);
+    return '<div class="lanecell" title="'+esc(pos+' · '+b.name+' '+powerOf(b).toFixed(1)+' vs '+r.name+' '+powerOf(r).toFixed(1))+'"'
+      + '><span class="lp">'+pos+'</span><span class="lg '+cls+'">'+txt+'</span></div>';
+  }).join('') + '</div>';
 }
 function teamCard(cls, name, slots, total, team, extra){
   var avg = total/Math.max(team.length,1);
@@ -1630,6 +1804,8 @@ function buildTeamText(sp){
     : [];
   if (bench.length) lines.push('\n⏸ 대기 ' + bench.map(function(e){ return e.name; }).join(', '));
   lines.push('────────────');
+  var L = lanesOf(sp);
+  lines.push('맞라인 최대 Δ'+L.max.toFixed(1)+'pt · 평균 Δ'+L.avg.toFixed(1)+'pt');
   lines.push('전력차 Δ'+sp.delta.toFixed(1)+' · 균형 '+(sp.delta<1.5?'완벽':sp.delta<3?'좋음':sp.delta<6?'보통':'기움'));
   return lines.join('\n');
 }
@@ -2493,6 +2669,26 @@ try{ window.__portal = { kidHash:kidHash, kk:kkGet, redirect:KAKAO_REDIRECT, acc
   select:function(id){ selectMatch(id); },
   createMatch:function(o){ openMatchSheet(); if (o){ if($('#mmTitle')) $('#mmTitle').value = o.title||''; if($('#mmDate')) $('#mmDate').value = o.date||''; if($('#mmTime')) $('#mmTime').value = o.time||'21:30'; if($('#mmKind')) $('#mmKind').value = o.kind||'벙개'; if($('#mmPlace')) $('#mmPlace').value = o.place||''; createMatchFromForm(); } },
   countFor:function(id){ return countFor(id); },
+  /* 팀짜기 검사용: 이름 목록(또는 현재 선택)으로 조합을 계산해 돌려준다 */
+  splits:function(names){
+    var list;
+    if (names && names.length){
+      var all = entries();
+      list = names.map(function(n){
+        for (var i=0;i<all.length;i++) if (all[i].name === n) return all[i];
+        return null;
+      }).filter(Boolean);
+    } else {
+      list = selectedEntries();
+    }
+    return computeSplits(list);
+  },
+  lanes:function(sp){
+    var L = lanesOf(sp || {});
+    return {gaps:L.gaps, sum:L.sum, avg:L.avg, max:L.max, rms:L.rms, n:L.n};
+  },
+  power:function(e){ return powerOf(e); },
+  positions:function(){ return POS.slice(); },
   groups:function(){
     var s = snapshot(), g = {in:[], wait:[], none:[]};
     s.all.forEach(function(e){
