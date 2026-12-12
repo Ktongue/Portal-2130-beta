@@ -461,6 +461,72 @@ details.formula .fx code{font-family:'JetBrains Mono',monospace;color:var(--gold
 .cmt{font-size:12.5px;color:var(--ink-2);line-height:1.5;padding-left:9px;border-left:2px solid var(--line-gold);word-break:break-word}
 .cmt b{color:var(--ink);font-weight:600;margin-right:4px}
 
+/* ---------- kakao login ---------- */
+.kk{
+  display:inline-flex;align-items:center;gap:5px;height:32px;padding:0 10px;border-radius:9px;flex:0 0 auto;
+  background:#FEE500;color:#191600;border:1px solid #EBD400;font-size:11.5px;font-weight:700;white-space:nowrap;
+  letter-spacing:-.01em;
+}
+.kk svg{width:15px;height:15px;flex:0 0 auto}
+.kk:active{transform:scale(.98)}
+.kk .lbs{display:none}
+.kk.on{background:var(--panel-3);color:var(--ink);border-color:var(--line-gold);font-weight:600}
+.kk.on b{color:var(--gold-bright)}
+@media (max-width:560px){
+  .hud-right .beta.b1{display:none}
+  .kk .lb{display:none}
+  .kk .lbs{display:inline}
+}
+.kkbar{
+  display:flex;align-items:center;gap:10px;margin-top:10px;padding:10px 12px;border-radius:13px;
+  border:1px solid rgba(254,229,0,.26);
+  background:linear-gradient(135deg,rgba(254,229,0,.10),rgba(254,229,0,.02));
+}
+.kkbar[hidden]{display:none}
+.kkbar p{margin:0;flex:1;min-width:0;font-size:11.5px;line-height:1.5;color:var(--ink-2)}
+.kkbar p b{color:var(--ink);font-weight:700}
+.kkbar .kk{height:34px}
+.mecard[hidden]{display:none}
+.mecard{margin-top:10px}
+.mecard-in{padding:11px 13px;display:flex;flex-direction:column;gap:9px}
+.merow{display:flex;align-items:center;gap:7px;font-size:13px;min-width:0}
+.merow b{font-size:13.5px}
+.mekk{font-size:9px;font-weight:800;letter-spacing:.05em;color:#191600;background:#FEE500;border-radius:4px;padding:1px 4px;flex:0 0 auto}
+.menick{color:var(--ink-3);font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.mest{margin-left:auto;font-size:11px;font-weight:600;color:var(--ink-3);border:1px solid var(--line);border-radius:5px;padding:1px 5px;flex:0 0 auto}
+.mest.in{color:var(--mint);border-color:rgba(10,200,185,.5);background:var(--mint-dim)}
+.mest.wait{color:var(--amber);border-color:rgba(224,169,60,.45);background:rgba(224,169,60,.1)}
+.mebtns{display:grid;grid-template-columns:1.45fr 1fr;gap:7px}
+.mebtns .btn{min-height:38px;font-size:12.5px;justify-content:center}
+.kklist{display:flex;flex-direction:column;gap:5px;max-height:40vh;overflow:auto;-webkit-overflow-scrolling:touch}
+.kkrow{
+  display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--line);background:var(--panel-2);
+  border-radius:10px;text-align:left;min-height:44px;color:var(--ink);flex:0 0 auto;
+}
+.kkrow.on{border-color:var(--line-gold);background:rgba(200,155,60,.12)}
+.kkrow .kkname{font-size:13.5px;font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kkrow .sub{margin-left:auto;font-size:10.5px;color:var(--ink-3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:46%;text-align:right}
+.kkrow .reco{font-size:9px;font-weight:800;color:#191600;background:#FEE500;border-radius:4px;padding:1px 4px;flex:0 0 auto}
+.kknew{margin-top:3px;border-top:1px solid var(--line-soft);padding-top:8px}
+.kknew summary{font-size:11.5px;color:var(--ink-3);cursor:pointer;list-style:none}
+.kknew summary::-webkit-details-marker{display:none}
+.kknew .row{display:flex;gap:6px;margin-top:7px}
+.kknew input{
+  flex:1;min-width:0;background:var(--panel-2);border:1px solid var(--line);border-radius:9px;
+  padding:9px 10px;min-height:40px;font-size:13px;outline:none;
+}
+.kknew input:focus{border-color:var(--mint)}
+.kknew .btn{min-height:40px;padding:9px 12px;font-size:12.5px;flex:0 0 auto}
+.kkset{display:grid;grid-template-columns:1fr;gap:7px;margin-top:2px}
+.kkset .btn{min-height:40px;justify-content:center;font-size:12.5px}
+.memeta{font-size:11.5px;color:var(--ink-3);line-height:1.6;margin:0}
+.memeta b{color:var(--ink-2)}
+#mvpKk[hidden]{display:none}
+#mvpKk{margin-top:9px;display:flex}
+#mvpKk .kk{height:34px}
+#kkWho:empty{display:none}
+#kkWho{margin-bottom:2px}
+
 /* ---------- tabbar ---------- */
 .tabbar{
   position:fixed;left:0;right:0;bottom:0;z-index:30;
@@ -534,8 +600,9 @@ details.formula .fx code{font-family:'JetBrains Mono',monospace;color:var(--gold
       <div class="brand-sub">사내 롤 동호회 · 내전 매칭</div>
     </div>
     <div class="hud-right">
-      <span class="beta">BETA</span>
+      <span class="beta b1">BETA</span>
       <span class="beta demo" id="syncBadge">DEMO</span>
+      <button class="kk" id="kkBtn" type="button"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3C6.5 3 2 6.6 2 11c0 2.5 1.4 4.7 3.7 6.1-.1.9-.6 2-1.6 2.9 1.7-.1 3.3-.7 4.5-1.6.8.2 1.6.3 2.4.3 5.5 0 10-3.6 10-8S17.5 3 12 3Z"/></svg><span class="lb">카카오로 1초 로그인</span><span class="lbs">1초 로그인</span></button>
       <button class="iconbtn" id="themeBtn" aria-label="테마 전환">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.6 6.6 0 0 0 9.8 9.8Z"/></svg>
       </button>
@@ -569,6 +636,12 @@ details.formula .fx code{font-family:'JetBrains Mono',monospace;color:var(--gold
         </div>
       </div>
     </div>
+
+    <div class="kkbar" id="kkHint">
+      <p><b>카카오로 1초 로그인</b> 하면 내 이름만 눌러 참가·취소·MVP 투표를 할 수 있어요. 구경만 할 땐 로그인 없이도 됩니다.</p>
+      <button class="kk" id="kkHintBtn" type="button"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3C6.5 3 2 6.6 2 11c0 2.5 1.4 4.7 3.7 6.1-.1.9-.6 2-1.6 2.9 1.7-.1 3.3-.7 4.5-1.6.8.2 1.6.3 2.4.3 5.5 0 10-3.6 10-8S17.5 3 12 3Z"/></svg>로그인</button>
+    </div>
+    <div id="meCard" hidden></div>
 
     <div class="sect-head">
       <h2>명단 · 참가 신청</h2>
@@ -660,6 +733,7 @@ details.formula .fx code{font-family:'JetBrains Mono',monospace;color:var(--gold
     <div class="card mvp">
       <div class="cardhead"><h2>오늘의 MVP</h2><span class="date" id="mvpDate">—</span></div>
       <div id="mvpBox"></div>
+      <div id="mvpKk" hidden><button class="kk" id="mvpKkBtn" type="button"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3C6.5 3 2 6.6 2 11c0 2.5 1.4 4.7 3.7 6.1-.1.9-.6 2-1.6 2.9 1.7-.1 3.3-.7 4.5-1.6.8.2 1.6.3 2.4.3 5.5 0 10-3.6 10-8S17.5 3 12 3Z"/></svg>카카오로 1초 로그인하고 투표</button></div>
       <div class="cmtform">
         <div class="row" style="display:flex;gap:6px">
           <input class="who" id="cmtWho" placeholder="이름" autocomplete="off">
@@ -696,6 +770,15 @@ details.formula .fx code{font-family:'JetBrains Mono',monospace;color:var(--gold
     <pre id="sheetBody"></pre>
     <p class="sheet-hint">글자를 길게 누르면 복사할 수 있습니다. 자동 복사가 되지 않으면 이렇게 해 주세요.</p>
     <button class="btn gold" id="sheetCopy">다시 복사 시도</button>
+  </div>
+</div>
+
+<div class="sheetwrap" id="kkWrap" hidden>
+  <div class="scrim" data-kkclose="1"></div>
+  <div class="sheet">
+    <div class="sheet-top"><b id="kkTitle">본인 이름 연결</b><button data-kkclose="1">닫기</button></div>
+    <div class="merow" id="kkWho"></div>
+    <div id="kkBody"></div>
   </div>
 </div>
 
@@ -1028,7 +1111,7 @@ function renderRoster(){
     return '<li class="mrow '+(st?'st-'+st:'')+'" data-key="'+esc(e.key)+'">'
       + '<span class="tier '+tierCls+'">'+esc(tierLabel(e.tier))+'</span>'
       + '<div class="mwho">'
-      +   '<div class="mline"><span class="mname">'+esc(e.name)+'</span>'+(e.guest?'<span class="gtag">용병</span>':'')+(e.name==='배준혁'?'<span class="gtag">운영</span>':'')+'</div>'
+      +   '<div class="mline"><span class="mname">'+esc(e.name)+'</span>'+(e.guest?'<span class="gtag">용병</span>':'')+(e.name==='배준혁'?'<span class="gtag">운영</span>':'')+(kkMyName()&&e.name===kkMyName()?'<span class="gtag">나</span>':'')+'</div>'
       +   '<div class="msub">'+esc(e.riot)+' · '+esc(sub)+'</div>'
       + '</div>'
       + '<div class="mact">'
@@ -1240,6 +1323,8 @@ function renderRank(){
 
 /* ============ MVP ============ */
 function vid(){
+  var k = kkGet();
+  if (k && k.kid) return 'k' + kidHash(k.kid);   // 카카오 계정 기준(기기 바뀌어도 유지)
   var v = null;
   try{ v = sessionStorage.getItem('p1130.vid'); }catch(e){}
   if (!v){ v = 'v'+Date.now().toString(36)+Math.random().toString(36).slice(2,6); try{ sessionStorage.setItem('p1130.vid', v); }catch(e){} }
@@ -1286,6 +1371,306 @@ function renderMvp(){
   var mineC = null;
   try{ mineC = JSON.parse(LS.get(cmtPrefix()+vid())||'null'); }catch(e){}
   if (mineC && mineC.who && !$('#cmtWho').value) $('#cmtWho').value = mineC.who;
+  var me = kkGet();
+  if (me && me.member && !$('#cmtWho').value) $('#cmtWho').value = me.member;
+}
+
+/* ============ 카카오 로그인 ============
+   ① 비밀키 없는 정적 페이지 방식
+   - 카카오 JavaScript 키만으로 「인가 코드(authorize) → 토큰 교환(/oauth/token)」 왕복이
+     브라우저에서 그대로 됩니다(kauth.kakao.com 이 CORS 를 열어 주고, client_secret 은 기본값이
+     '사용 안 함'이라 없어도 됩니다 — 2026-12-12 실측). 그래서 SDK(v1 popup/v2 authorize)에
+     기대지 않고 리다이렉트 URL 을 직접 만들어 씁니다(인앱 브라우저·CDN 차단에 강함).
+   - 닉네임만 동의항목으로 요청하고, 로그인 상태는 localStorage 에 남겨 재방문 시 유지합니다. */
+var KAKAO_JS_KEY = 'dfeca0f817695487312efb1832c554ec';
+var KAUTH_AUTHORIZE = 'https://kauth.kakao.com/oauth/authorize';
+var KAUTH_TOKEN = 'https://kauth.kakao.com/oauth/token';
+var KAPI_ME = 'https://kapi.kakao.com/v2/user/me';
+var KK_KEY = 'p1130.kakao', KK_STATE = 'p1130.kakao.state', KK_NOSCOPE = 'p1130.kakao.noscope';
+var KAKAO_REDIRECT = (function(){
+  try{
+    var origin = String(location.origin || ''), path = String(location.pathname || '');
+    if (!/^https?:\/\//.test(origin) || !path || path.indexOf('undefined') === 0) return 'https://ktongue.github.io/Portal-2130-beta/';
+    var p = (origin + path).replace(/index\.html?$/i, '');
+    if (p.slice(-1) !== '/') p += '/';
+    return p;
+  }catch(e){ return 'https://ktongue.github.io/Portal-2130-beta/'; }
+})();
+var ACCOUNTS = [];        // 시트 「베타_계정」의 공개용 요약 [{h,n,o,at}]
+var stateLoaded = false, kkPending = false, kkPickerOpen = false;
+
+/** 카카오 사용자 ID → 짧은 해시. 시트에는 원본을 저장하고, 화면(JSON)에는 해시만 내려보낸다. */
+function kidHash(v){
+  var s = String(v == null ? '' : v), h = 0x811c9dc5;
+  for (var i = 0; i < s.length; i++){
+    h ^= s.charCodeAt(i);
+    h = (h + (h << 1) + (h << 4) + (h << 7) + (h << 8) + (h << 24)) >>> 0;
+  }
+  return ('0000000' + h.toString(16)).slice(-8);
+}
+function kkGet(){
+  try{ var s = LS.get(KK_KEY); return s ? JSON.parse(s) : null; }catch(e){ return null; }
+}
+function kkSet(o){ try{ LS.set(KK_KEY, JSON.stringify(o)); }catch(e){} }
+function kkMyName(){ var s = kkGet(); return (s && s.member) ? s.member : ''; }
+function kkClose(){ if ($('#kkWrap')) $('#kkWrap').hidden = true; kkPickerOpen = false; }
+
+/* ---------- 1) 로그인 요청 ---------- */
+function kkLogin(){
+  var st = 's' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+  LS.set(KK_STATE, st);
+  var u = KAUTH_AUTHORIZE
+    + '?client_id=' + encodeURIComponent(KAKAO_JS_KEY)
+    + '&redirect_uri=' + encodeURIComponent(KAKAO_REDIRECT)
+    + '&response_type=code'
+    + '&state=' + encodeURIComponent(st);
+  if (!LS.get(KK_NOSCOPE)) u += '&scope=' + encodeURIComponent('profile_nickname');
+  try{ location.href = u; }catch(e){ toast('카카오 로그인 창을 열지 못했습니다'); }
+}
+function kkParams(){
+  var out = {};
+  try{
+    var u = new URL(location.href);
+    ['code', 'state', 'error', 'error_description'].forEach(function(k){
+      var v = u.searchParams.get(k);
+      if (v) out[k] = v;
+    });
+  }catch(e){}
+  return out;
+}
+function kkCleanUrl(){
+  try{
+    var h = String(location.href).replace(/([?&])(code|state|error|error_description)=[^&#]*/g, '$1');
+    h = h.replace(/\?&+/g, '?').replace(/&{2,}/g, '&').replace(/[?&]+$/, '').replace(/\?$/, '');
+    if (window.history && window.history.replaceState) window.history.replaceState(null, '', h);
+  }catch(e){}
+}
+
+/* ---------- 2) 인가 코드 → 토큰 → 프로필 ---------- */
+function kkExchange(code){
+  var body = 'grant_type=authorization_code'
+    + '&client_id=' + encodeURIComponent(KAKAO_JS_KEY)
+    + '&redirect_uri=' + encodeURIComponent(KAKAO_REDIRECT)
+    + '&code=' + encodeURIComponent(code);
+  return fetch(KAUTH_TOKEN, {
+    method:'POST', cache:'no-store',
+    headers:{'Content-Type':'application/x-www-form-urlencoded;charset=utf-8'},
+    body:body
+  }).then(function(r){ return r.text(); }).then(function(t){
+    var o = parseJsonText(t) || {};
+    if (!o.access_token){
+      try{ LS.set('p1130.kakao.lastError', String(t).slice(0, 160)); }catch(e){}
+      return null;
+    }
+    return String(o.access_token);
+  });
+}
+function kkProfile(tok){
+  return fetch(KAPI_ME, {
+    method:'GET', cache:'no-store',
+    headers:{'Authorization':'Bearer ' + tok}
+  }).then(function(r){ return r.text(); }).then(function(t){
+    var o = parseJsonText(t) || {};
+    if (o.id == null) return null;
+    var nick = '';
+    if (o.properties && o.properties.nickname) nick = o.properties.nickname;
+    else if (o.kakao_account && o.kakao_account.profile && o.kakao_account.profile.nickname) nick = o.kakao_account.profile.nickname;
+    return { kid:String(o.id), nick:String(nick || '').slice(0, 20) };
+  });
+}
+function kkHandleCallback(){
+  var p = kkParams();
+  if (p.error){
+    kkCleanUrl();
+    if (p.error !== 'access_denied' && !LS.get(KK_NOSCOPE)){ LS.set(KK_NOSCOPE, '1'); kkLogin(); return; }
+    toast(p.error === 'access_denied' ? '카카오 로그인을 취소했습니다' : '카카오 로그인 실패 · ' + (p.error_description || p.error));
+    return;
+  }
+  if (!p.code) return;
+  var expect = LS.get(KK_STATE);
+  kkCleanUrl();
+  if (expect && p.state && p.state !== expect){
+    toast('로그인 요청이 만료되었습니다 · 다시 눌러 주세요');
+    return;
+  }
+  var code = p.code;
+  kkExchange(code).then(function(tok){
+    if (!tok) return null;
+    return kkProfile(tok).then(function(me){
+      if (!me) return null;
+      LS.del(KK_STATE);
+      kkSet({ kid:me.kid, nick:me.nick, member:'', org:'', at:Date.now(), tok:tok });
+      renderLogin(); renderMe();
+      kkAfterLogin();
+      return me;
+    });
+  });
+}
+
+/* ---------- 3) 처음 한 번: 명단의 본인 이름과 연결 ---------- */
+function kkSuggest(nick){
+  var n = String(nick || '').replace(/\s+/g, '').toLowerCase();
+  if (!n) return '';
+  var hit = MEMBERS.filter(function(m){ return String(m.n).replace(/\s+/g, '').toLowerCase() === n; })[0];
+  if (hit) return hit.n;
+  hit = MEMBERS.filter(function(m){ return String(m.n).replace(/\s+/g, '').toLowerCase().indexOf(n) >= 0; })[0];
+  return hit ? hit.n : '';
+}
+function kkSetMember(name, org, quiet){
+  var s = kkGet(); if (!s) return;
+  s.member = name; s.org = org || ''; s.at = Date.now();
+  kkSet(s);
+  renderLogin(); renderMe();
+  if (!quiet) toast(name + ' 님으로 연결했습니다');
+}
+function kkSyncFromAccounts(){
+  var s = kkGet();
+  if (!s || s.member) return false;
+  var h = kidHash(s.kid);
+  for (var i = 0; i < ACCOUNTS.length; i++){
+    var a = ACCOUNTS[i];
+    if (a && a.h === h && a.n){ kkSetMember(a.n, a.o || '', true); return true; }
+  }
+  return false;
+}
+function kkAfterLogin(){
+  if (kkSyncFromAccounts()){ toast(kkGet().member + ' 님으로 로그인했습니다'); return; }
+  if (API && !stateLoaded){ kkPending = true; toast('카카오 로그인 완료 · 명단을 불러오는 중'); return; }
+  toast('카카오 로그인 완료 · 본인 이름을 한 번만 연결해 주세요');
+  kkOpenPicker();
+}
+function kkOpenPicker(){
+  var s = kkGet();
+  if (!s){
+    kkClose();
+    kkLogin();
+    return;
+  }
+  kkPickerOpen = true;
+  if ($('#kkTitle')) $('#kkTitle').textContent = '본인 이름 연결';
+  if ($('#kkWho')) $('#kkWho').innerHTML = '<span class="mekk">카카오</span><b>' + esc(s.nick || '카카오 사용자') + '</b>';
+  var reco = kkSuggest(s.nick);
+  if ($('#kkBody')) $('#kkBody').innerHTML = '<p class="memeta">'
+    + (reco ? '카카오 닉네임으로 <b>' + esc(reco) + '</b> 님을 찾았습니다. 맞으면 바로 눌러 주세요.'
+            : '시트 명단에서 <b>본인 이름</b>을 한 번만 골라 주세요.') + '<br>'
+    + '연결해 두면 다음부터는 로그인만으로 내 참가·취소·MVP 투표가 원클릭이 됩니다.</p>'
+    + '<label class="search" style="width:100%"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>'
+    + '<input id="kkQ" type="search" placeholder="명단에서 이름 검색" autocomplete="off"></label>'
+    + '<div class="kklist" id="kkList"></div>'
+    + '<details class="kknew"><summary>명단에 없어요 · 신규 참가자로 등록</summary>'
+    + '<div class="row"><input id="kkNewName" placeholder="이름 (예: 김기은)" autocomplete="off"><button class="btn gold" id="kkNew" type="button">신규 등록</button></div></details>';
+  if ($('#kkWrap')) $('#kkWrap').hidden = false;
+  kkList('');
+}
+function kkList(q){
+  var box = $('#kkList'); if (!box) return;
+  var s = kkGet() || {};
+  var reco = kkSuggest(s.nick);
+  var text = String(q || '').trim().toLowerCase();
+  var rows = MEMBERS.slice();
+  if (text) rows = rows.filter(function(m){ return (m.n + ' ' + (m.riot || '') + ' ' + (m.team || '')).toLowerCase().indexOf(text) >= 0; });
+  rows.sort(function(a, b){
+    if (a.n === reco) return -1;
+    if (b.n === reco) return 1;
+    return 0;
+  });
+  box.innerHTML = rows.map(function(m){
+    return '<button class="kkrow' + (m.n === reco ? ' on' : '') + '" type="button" data-kkm="' + esc(m.n) + '">'
+      + '<span class="tier ' + tCls(m.tier) + '">' + esc(tierLabel(m.tier)) + '</span>'
+      + '<span class="kkname">' + esc(m.n) + '</span>'
+      + (m.n === reco ? '<span class="reco">추천</span>' : '')
+      + '<span class="sub">' + esc(m.riot || shortTeam(m.team) || '') + '</span></button>';
+  }).join('') || '<p class="memeta">검색 결과가 없습니다. 아래에서 신규로 등록할 수 있습니다.</p>';
+}
+function kkLink(name, org, isGuest){
+  var s = kkGet();
+  if (!s){ toast('먼저 카카오 로그인을 해 주세요'); kkLogin(); return; }
+  name = String(name || '').trim().slice(0, 20);
+  if (!name){ toast('이름을 선택해 주세요'); return; }
+  if (isGuest && !MEMBERS.some(function(m){ return m.n === name; })){
+    MEMBERS.push({ n:name, riot:'카카오', tier:'-', mbti:'', pos:'', team:'게스트',
+                   rank:0, g:0, w:0, l:0, pt:0, kda:0, dd:0, pw:{} });
+  }
+  var rm = MEMBERS.filter(function(m){ return m.n === name; })[0];
+  if (!org && !isGuest && rm && rm.team && rm.team !== '게스트') org = rm.team;
+  kkClose();
+  kkSetMember(name, isGuest ? '게스트' : (org || ''), false);
+  render();
+  if (API) sendAction({ action:'link_kakao', kid:s.kid, nick:s.nick, member:name, org:isGuest ? '게스트' : (org || '') });
+}
+function kkUnlink(){
+  var s = kkGet(); if (!s) return;
+  if (API) sendAction({ action:'unlink_kakao', kid:s.kid });
+  s.member = ''; s.org = ''; s.at = 0;
+  kkSet(s);
+  renderLogin(); renderMe();
+  toast('본인 이름 연결을 해제했습니다');
+  kkOpenPicker();
+}
+function kkLogout(){
+  kkClose();
+  try{ LS.del(KK_KEY); }catch(e){}
+  renderLogin(); renderMe(); render();
+  toast('카카오 로그아웃했습니다');
+}
+function kkOpenAccount(){
+  var s = kkGet();
+  if (!s){ kkLogin(); return; }
+  kkPickerOpen = true;
+  if ($('#kkTitle')) $('#kkTitle').textContent = '카카오 계정';
+  if ($('#kkWho')) $('#kkWho').innerHTML = '<span class="mekk">카카오</span><b>' + esc(s.nick || '카카오 사용자') + '</b>';
+  if ($('#kkBody')) $('#kkBody').innerHTML = '<p class="memeta">'
+    + (s.member ? '시트 명단 <b>' + esc(s.member) + '</b> 님으로 연결되어 있습니다.' : '아직 본인 이름이 연결되지 않았습니다.')
+    + '<br>이 기기에서는 로그인 상태가 유지되고, 다른 기기에서 같은 카카오 계정으로 로그인해도 자동으로 복원됩니다.</p>'
+    + '<div class="kkset">'
+    + '<button class="btn gold" type="button" data-kkact="change">본인 이름 다시 고르기</button>'
+    + (s.member ? '<button class="btn" type="button" data-kkact="unlink">연결 해제</button>' : '')
+    + '<button class="btn mint" type="button" data-kkact="logout">카카오 로그아웃</button>'
+    + '</div>';
+  if ($('#kkWrap')) $('#kkWrap').hidden = false;
+}
+
+/* ---------- 4) 화면 ---------- */
+function renderLogin(){
+  var s = kkGet();
+  var btn = $('#kkBtn');
+  if (btn){
+    var bub = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3C6.5 3 2 6.6 2 11c0 2.5 1.4 4.7 3.7 6.1-.1.9-.6 2-1.6 2.9 1.7-.1 3.3-.7 4.5-1.6.8.2 1.6.3 2.4.3 5.5 0 10-3.6 10-8S17.5 3 12 3Z"/></svg>';
+    if (s && s.member){
+      btn.innerHTML = bub + '<b>' + esc(s.member) + '</b>';
+      btn.className = 'kk on';
+    } else if (s){
+      btn.innerHTML = bub + '<span class="lb">본인 이름 연결</span><span class="lbs">연결</span>';
+      btn.className = 'kk on';
+    } else {
+      btn.innerHTML = bub + '<span class="lb">카카오로 1초 로그인</span><span class="lbs">1초 로그인</span>';
+      btn.className = 'kk';
+    }
+  }
+  var hint = $('#kkHint');
+  if (hint) hint.hidden = !!(s && s.member);
+  var mv = $('#mvpKk');
+  if (mv) mv.hidden = !!(s && s.member);
+}
+function renderMe(){
+  var box = $('#meCard');
+  if (!box) return;
+  var s = kkGet();
+  if (!s || !s.member){ box.innerHTML = ''; box.hidden = true; return; }
+  var snap = snapshot();
+  var e = snap.all.filter(function(x){ return !x.guest && x.name === s.member; })[0];
+  var st = e ? stateOf(e.key, snap) : null;
+  box.hidden = false;
+  box.innerHTML = '<div class="card mecard"><div class="mecard-in">'
+    + '<div class="merow"><span class="mekk">카카오</span><b>' + esc(s.member) + '</b>'
+    + (s.nick ? '<span class="menick">@' + esc(s.nick) + '</span>' : '')
+    + '<span class="mest ' + (st === 'in' ? 'in' : (st === 'wait' ? 'wait' : '')) + '">'
+    + (st === 'in' ? '참가 확정' : (st === 'wait' ? '대기' : '미신청')) + '</span></div>'
+    + '<div class="mebtns">'
+    + '<button class="btn ' + (st === 'in' ? '' : 'mint') + '" type="button" data-me="in">'
+    + (st === 'in' ? '오늘 참가 취소' : '오늘 참가 신청') + '</button>'
+    + '<button class="btn" type="button" data-me="acct">내 계정</button>'
+    + '</div></div></div>';
 }
 
 /* ============ 시트 실시간 연동 ============ */
@@ -1353,6 +1738,7 @@ function sendAction(payload){
 }
 function applyState(st){
   if (!st) return;
+  stateLoaded = true;
   if (st.members && st.members.length){ MEMBERS = st.members; }
   var mt = st.match || {};
   if (mt.date){ matchDate = String(mt.date); LS.set(MD, matchDate); }
@@ -1382,8 +1768,26 @@ function applyState(st){
     LS.set(cmtPrefix() + id, JSON.stringify({who:c.who || '', text:c.text, at:Number(c.at) || 0}));
   });
 
+  applyAccounts(st.accounts);
+
   render();
   if (activeTab === 'rank') renderMvp();
+
+  /* 다른 기기에서 로그인한 경우: 시트의 연결 정보로 본인 매칭을 복원 */
+  var s0 = kkGet();
+  if (s0 && !s0.member){
+    if (kkSyncFromAccounts()){
+      toast(kkGet().member + ' 님으로 로그인했습니다');
+      kkClose();
+      kkPending = false;
+    } else if (kkPending){
+      kkPending = false;
+      if (!kkPickerOpen) kkOpenPicker();
+    }
+  }
+}
+function applyAccounts(list){
+  ACCOUNTS = (list || []).filter(function(a){ return a && a.h; });
 }
 
 /* ============ toast ============ */
@@ -1413,8 +1817,10 @@ $('#tabs').addEventListener('click', function(ev){
 
 /* ============ render all ============ */
 function render(){
+  renderLogin();
   renderHero();
   renderRoster();
+  renderMe();
   if (activeTab === 'team') renderTeam();
   if (activeTab === 'rank') { renderRank(); renderMvp(); }
 }
@@ -1434,6 +1840,7 @@ $('#mTime').addEventListener('change', function(){
   if (API) sendAction({action:'set_match', date:matchDate, time:matchTime});
 });
 
+var kkNagShown = false;
 $('#roster').addEventListener('click', function(ev){
   var btn = ev.target.closest('button[data-act]');
   if (!btn) return;
@@ -1454,6 +1861,17 @@ $('#roster').addEventListener('click', function(ev){
     }
     return;
   }
+  var mine = kkMyName();
+  if (!mine && !kkNagShown){ kkNagShown = true; toast('카카오로 1초 로그인하면 내 이름만 눌러 바로 신청할 수 있어요'); }
+  else if (mine && e.name !== mine) toast('다른 분 이름입니다 · 본인은 위 ‘오늘 참가 신청’으로');
+  toggleFor(e, act);
+});
+
+/* 참가/대기 토글 — 로스터·내 카드 공용 */
+function toggleFor(e, act){
+  var s = snapshot();
+  var st = stateOf(e.key, s);
+  var wasConf = st === 'in';
   var next;
   if (act === 'in') next = st === 'in' ? 'none' : 'in';
   else next = st === 'wait' ? 'none' : 'wait';
@@ -1476,7 +1894,7 @@ $('#roster').addEventListener('click', function(ev){
   if (API){
     sendAction({action:'toggle_rsvp', name:String(e.guest ? '' : e.name), id:String(e.guest ? String(e.gkey||'').slice(GP.length) : ''), st:(next === 'none' ? 'none' : next)});
   }
-});
+}
 
 $('#q').addEventListener('input', function(){ q = this.value; renderRoster(); });
 $('#seg').addEventListener('click', function(ev){
@@ -1511,6 +1929,52 @@ $('#pool').addEventListener('click', function(ev){
 
 $('#rq').addEventListener('input', function(){ rq = this.value; renderRank(); });
 $('#rsort').addEventListener('change', function(){ rsort = this.value; renderRank(); });
+
+/* ---------- 카카오 로그인 버튼/시트 ---------- */
+$('#kkBtn').addEventListener('click', function(){
+  var s = kkGet();
+  if (!s) kkLogin();
+  else if (!s.member) kkOpenPicker();
+  else kkOpenAccount();
+});
+$('#kkHintBtn').addEventListener('click', function(){ kkLogin(); });
+$('#mvpKkBtn').addEventListener('click', function(){ kkLogin(); });
+$('#meCard').addEventListener('click', function(ev){
+  var t = ev.target; if (!t || !t.closest) return;
+  var b = t.closest('[data-me]'); if (!b) return;
+  var act = b.getAttribute('data-me');
+  if (act === 'acct'){ kkOpenAccount(); return; }
+  var s = kkGet();
+  if (!s || !s.member) return;
+  var e = entries().filter(function(x){ return !x.guest && x.name === s.member; })[0];
+  if (!e){ toast('명단에서 본인 이름을 다시 확인해 주세요'); return; }
+  toggleFor(e, 'in');
+});
+$('#kkWrap').addEventListener('click', function(ev){
+  var t = ev.target; if (!t || !t.closest) return;
+  if (t.closest('[data-kkclose]')){ kkClose(); return; }
+  var row = t.closest('[data-kkm]');
+  if (row){ kkLink(row.getAttribute('data-kkm'), row.getAttribute('data-kkg') === '1' ? '게스트' : '', row.getAttribute('data-kkg') === '1'); return; }
+  var act = t.closest('[data-kkact]');
+  if (act){
+    var a = act.getAttribute('data-kkact');
+    if (a === 'change'){ kkClose(); kkOpenPicker(); }
+    else if (a === 'logout') kkLogout();
+    else if (a === 'unlink') kkUnlink();
+    return;
+  }
+  var nw = t.closest('#kkNew');
+  if (nw){
+    var inp = $('#kkNewName');
+    var v = String((inp && inp.value) || '').trim();
+    if (!v){ toast('이름을 입력해 주세요'); return; }
+    kkLink(v, '게스트', true);
+  }
+});
+$('#kkWrap').addEventListener('input', function(ev){
+  var t = ev.target; if (!t || !t.closest) return;
+  if (t.closest('#kkQ')){ var el = $('#kkQ'); kkList(String((el && el.value) || '')); }
+});
 
 $('#mvpBox').addEventListener('click', function(ev){
   var b = ev.target.closest('button[data-mvp]');
@@ -1570,8 +2034,10 @@ document.addEventListener('visibilitychange', function(){ if (!document.hidden){
 setInterval(function(){ $('#countdown').textContent = countdownText(); }, 30000);
 
 /* boot */
+try{ window.__portal = { kidHash:kidHash, kk:kkGet, redirect:KAKAO_REDIRECT, accounts:function(){ return ACCOUNTS; } }; }catch(e){}
 render();
 go(activeTab);
+kkHandleCallback();
 if (API){
   setSyncBadge('live', '시트에서 불러오는 중…');
   syncNow();

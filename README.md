@@ -6,6 +6,7 @@
 - 웹 주소: https://ktongue.github.io/Portal-2130-beta/
 - `index.html`은 이미 배포된 Apps Script 웹앱 주소를 기본값으로 가지고 있어, 주소만 열면 바로 `LIVE`(시트 실시간 연동)로 뜨고 30초마다 시트와 맞춥니다.
 - 시트 연동 없이도 내장 데이터 + 브라우저 저장소로 바로 동작합니다(`?api=off` 로 접속하면 데모 모드, 상단 `DEMO` 배지).
+- **카카오 로그인**: 헤더의 `카카오로 1초 로그인` 을 누르면 카카오 계정으로 로그인하고, 처음 한 번만 시트 `명단` 의 본인 이름과 연결하면 이후에는 `오늘 참가 신청`·`MVP 투표` 가 원클릭이 됩니다. (아래 「카카오 로그인」)
 
 ## 시트 실시간 연동 (3단계)
 
@@ -33,3 +34,17 @@ https://ktongue.github.io/Portal-2130-beta/?api=https://script.google.com/macros
 | `베타_설정` | 쓰기 | 다음 내전 날짜·시간 |
 | `베타_신청` | 쓰기 | 참가·대기·용병 명단 |
 | `베타_MVP` | 쓰기 | 날짜별 MVP 투표와 한 줄 코멘트 |
+| `베타_계정` | 쓰기 | 카카오ID · 카카오닉네임 · 회원이름 · 소속 · 연결시각 (카카오 로그인 ↔ 명단 이름) |
+
+## 카카오 로그인
+
+카카오 JavaScript 키(`index.html` 의 `KAKAO_JS_KEY`)만으로 동작합니다. 서버·REST 키·client_secret 이 필요 없습니다.
+
+1. `카카오로 1초 로그인` → `https://kauth.kakao.com/oauth/authorize?client_id=<JS키>&redirect_uri=<이 페이지 주소>&response_type=code&scope=profile_nickname`
+2. 카카오가 `?code=…` 를 붙여 이 페이지로 돌려보내면, 브라우저가 `https://kauth.kakao.com/oauth/token` 에 `grant_type=authorization_code` + `client_id` + `redirect_uri` + `code` 로 토큰을 받습니다(kauth 가 CORS 를 열어 두고, client_secret 은 앱 기본값이 '사용 안 함'이라 없이 동작).
+3. `https://kapi.kakao.com/v2/user/me` 로 카카오ID·닉네임을 받아 `localStorage` 에 보관 → 재방문 시 자동 로그인 유지(헤더에서 로그아웃).
+4. 처음 한 번, 카카오 닉네임이 `명단` 의 이름과 같으면 그 이름을 추천하고, 아니면 명단에서 본인 이름을 고르거나 「신규 참가자로 등록」할 수 있습니다. 연결은 `베타_계정` 에 저장되어 **다른 기기에서 같은 카카오 계정으로 로그인해도 자동 복원**됩니다.
+
+카카오 디벨로퍼스 앱 설정(한 번만): **플랫폼 → Web** 에 `https://ktongue.github.io`, **카카오 로그인 → Redirect URI** 에 `https://ktongue.github.io/Portal-2130-beta/`, **동의항목** 에 닉네임.
+
+> 비로그인 방문자도 랭킹·일정·참가 현황은 그대로 볼 수 있고, 명단에서 이름을 눌러 참가를 남길 수도 있습니다(로그인은 「내 이름으로 원클릭」을 위한 것).

@@ -25,12 +25,14 @@ var SH = {
   sched: '일정확인',
   cfg: '베타_설정',
   apply: '베타_신청',
-  mvp: '베타_MVP'
+  mvp: '베타_MVP',
+  acct: '베타_계정'
 };
 
 var CFG_HEADERS = ['항목', '값'];
 var APPLY_HEADERS = ['ID', '이름', '구분', '티어', '포지션', '상태', '신청시각'];
 var MVP_HEADERS = ['날짜', '종류', '작성자ID', '작성자', '내용', '시각'];
+var ACCT_HEADERS = ['카카오ID', '카카오닉네임', '회원이름', '소속', '연결시각'];
 
 /*************************************************************
  * 웹 엔트리 포인트
@@ -83,6 +85,8 @@ function doPost(e) {
     else if (action === 'set_match') setMatch(body);
     else if (action === 'vote_mvp') voteMvp(body);
     else if (action === 'add_comment') addComment(body);
+    else if (action === 'link_kakao') linkKakao(body);
+    else if (action === 'unlink_kakao') unlinkKakao(body);
     else return jsonOut({ ok: false, error: '알 수 없는 action: ' + action });
 
     var st = buildState();
@@ -123,6 +127,7 @@ function buildState() {
     rsvp: rsvp,
     guests: guests,
     mvp: readMvp(cfg.date),
+    accounts: publicAccounts(readAccounts()),
     schedule: readSchedule(),
     maxPlayers: MAX_PLAYERS
   };
@@ -223,6 +228,18 @@ function buildMembers() {
       }
       pm.pw = pw;
     }
+  }
+
+  /* 카카오로 새로 들어온 사람(소속 '게스트')은 명단에 없어도 보드에 함께 보이게 */
+  var acct = readAccounts();
+  for (var a = 0; a < acct.length; a++) {
+    var acc = acct[a];
+    if (!acc.member || acc.org !== '게스트') continue;
+    if (byName[acc.member]) continue;
+    var gm = newMember(acc.member);
+    gm.team = '게스트';
+    out.push(gm);
+    byName[acc.member] = gm;
   }
 
   return out;
@@ -405,6 +422,86 @@ function removeGuest(body) {
   }
 }
 
+/* ---------- 베타_계정 (카카오 로그인 ↔ 명단 이름) ---------- */
+
+/**
+ * 카카오 사용자 ID → 짧은 해시(8자). 시트에는 원본 ID 를 남기고,
+ * 브라우저로 내려가는 state 에는 해시만 실어 남의 카카오 ID 를 공개하지 않는다.
+ * index.html 의 kidHash 와 같은 식(양쪽이 같은 값을 만들어야 매칭됨).
+ */
+function kidHash(v) {
+  var s = String(v == null ? '' : v);
+  var h = 0x811c9dc5;
+  for (var i = 0; i < s.length; i++) {
+    h ^= s.charCodeAt(i);
+    h = (h + (h << 1) + (h << 4) + (h << 7) + (h << 8) + (h << 24)) >>> 0;
+  }
+  return ('0000000' + h.toString(16)).slice(-8);
+}
+
+function readAccounts() {
+  var sh = ensureSheet(SH.acct, ACCT_HEADERS);
+  var last = sh.getLastRow();
+  if (last < 2) return [];
+  var vals = sh.getRange(2, 1, last - 1, 5).getValues();
+  var out = [];
+  for (var i = 0; i < vals.length; i++) {
+    var kid = str(vals[i][0]);
+    if (!kid) continue;
+    out.push({
+      row: i + 2,
+      kid: kid,
+      nick: str(vals[i][1]),
+      member: str(vals[i][2]),
+      org: str(vals[i][3]),
+      at: num(vals[i][4])
+    });
+  }
+  return out;
+}
+
+/** 화면용 공개 요약 — 카카오ID 대신 해시만 */
+function publicAccounts(list) {
+  return (list || []).map(function(a) {
+    return { h: kidHash(a.kid), n: a.member, o: a.org, at: a.at };
+  });
+}
+
+function linkKakao(body) {
+  var sh = ensureSheet(SH.acct, ACCT_HEADERS);
+  var kid = str(body.kid);
+  if (!kid) throw new Error('카카오 ID가 없습니다');
+  var member = str(body.member).slice(0, 20);
+  if (!member) throw new Error('연결할 이름이 없습니다');
+  var nick = str(body.nick).slice(0, 40);
+  var org = str(body.org).slice(0, 20);
+  var at = Date.now();
+
+  var last = sh.getLastRow();
+  if (last >= 2) {
+    var vals = sh.getRange(2, 1, last - 1, 5).getValues();
+    for (var i = 0; i < vals.length; i++) {
+      if (str(vals[i][0]) === kid) {
+        sh.getRange(i + 2, 2, 1, 4).setValues([[nick, member, org, at]]);
+        return;
+      }
+    }
+  }
+  sh.appendRow([kid, nick, member, org, at]);
+}
+
+function unlinkKakao(body) {
+  var sh = ensureSheet(SH.acct, ACCT_HEADERS);
+  var kid = str(body.kid);
+  if (!kid) throw new Error('카카오 ID가 없습니다');
+  var last = sh.getLastRow();
+  if (last < 2) return;
+  var vals = sh.getRange(2, 1, last - 1, 1).getValues();
+  for (var i = 0; i < vals.length; i++) {
+    if (str(vals[i][0]) === kid) { sh.deleteRow(i + 2); return; }
+  }
+}
+
 /* ---------- 일정 ---------- */
 
 function setMatch(body) {
@@ -528,6 +625,7 @@ function ensureBetaSheets() {
   ensureSheet(SH.cfg, CFG_HEADERS);
   ensureSheet(SH.apply, APPLY_HEADERS);
   ensureSheet(SH.mvp, MVP_HEADERS);
+  ensureSheet(SH.acct, ACCT_HEADERS);
   readConfig();
 }
 
