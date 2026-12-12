@@ -292,17 +292,17 @@ input,select,textarea{font:inherit;color:inherit}
 }
 .madd .plus{width:16px;height:16px;border-radius:5px;border:1px solid rgba(10,200,185,.55);display:grid;place-items:center;font-size:11px;line-height:1}
 .mbar-note{font-size:10.5px;color:var(--ink-3);padding:2px 3px 0;line-height:1.5}
-/* 모바일: 카드가 2개 이하일 때 카드 폭을 나눠 써서 카드 + '벙개 열기'가 한 줄에 다 보이게 */
+/* 모바일: 카드·'벙개 열기' 버튼이 화면 밖으로 밀리지 않게 카드 폭을 나눠 씀 (2개 이하=한 줄, 3개 이상=두 줄로 접기) */
 @media (max-width:560px){
-  .mbar{gap:6px;padding:10px 0 2px;margin:0}
-  .mcard{min-width:130px;padding:8px 9px;border-radius:12px}
+  .mbar{gap:6px;padding:10px 0 2px;margin:0;flex-wrap:wrap;overflow:visible}
+  .mcard{flex:1 1 calc(50% - 3px);min-width:0;max-width:none;padding:8px 9px;border-radius:12px}
   .mcard .mt{font-size:12px}
   .mcard .md{font-size:10px;gap:3px}
   .mcard.on::after{left:9px;right:9px}
-  .madd{padding:8px 9px;font-size:11.5px;gap:4px}
+  .madd{padding:8px 9px;font-size:11.5px;gap:4px;min-width:0;flex:1 1 130px}
   .madd .plus{width:14px;height:14px;font-size:10px}
-  .mbar.fit .mcard{flex:1 1 130px;min-width:0;max-width:none}
-  .mbar.fit .madd{min-width:0;flex:0 0 auto}
+  .mbar.fit .mcard{flex:1 1 120px;max-width:230px}
+  .mbar.fit .madd{flex:0 0 auto}
 }
 
 /* 새 벙개 열기 시트 */
