@@ -263,13 +263,15 @@ function readConfig() {
  * (시트 시간대가 America/Los_Angeles 이고 스크립트 시간대가 서울이면
  *  21:30 이 13:57 처럼 16시간 27분 밀려 보이던 원인)
  */
+var SHEET_TZ_CACHE = '';
 function sheetTimeZone() {
+  if (SHEET_TZ_CACHE) return SHEET_TZ_CACHE;
   try {
-    var tz = ss().getSpreadsheetTimeZone();
-    return tz || TZ;
+    SHEET_TZ_CACHE = ss().getSpreadsheetTimeZone() || TZ;
   } catch (err) {
-    return TZ;
+    SHEET_TZ_CACHE = TZ;
   }
+  return SHEET_TZ_CACHE;
 }
 
 function setConfig(key, value) {
