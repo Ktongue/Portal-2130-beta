@@ -1088,6 +1088,7 @@ function openMatchSheet(){
   if ($('#mmTime')) $('#mmTime').value = '21:30';
   if ($('#mmKind')) $('#mmKind').value = '벙개';
   if ($('#mmPlace')) $('#mmPlace').value = '';
+  if ($('#mmCreate')) $('#mmCreate').disabled = false;
   if ($('#mmWrap')) $('#mmWrap').hidden = false;
 }
 function closeMatchSheet(){ if ($('#mmWrap')) $('#mmWrap').hidden = true; }
@@ -1155,6 +1156,7 @@ function createMatchFromForm(){
   matches.sort(byWhen);
   curMatchId = local.id; LS.set(MI, curMatchId); syncMatchGlobals();
   closeMatchSheet();
+  if (btn) btn.disabled = false;
   render();
   toast('새 방을 열었습니다 · ' + title);
 }
