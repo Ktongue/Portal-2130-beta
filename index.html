@@ -453,6 +453,7 @@ input,select,textarea{font:inherit;color:inherit}
 .lanecell .lg.even{color:var(--ink-2)}
 .lanenote{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:9px 0 0;font-size:11px;color:var(--ink-3)}
 .lanenote b{font-family:'JetBrains Mono',monospace;font-size:12.5px;color:var(--ink-2);font-weight:700}
+.offtag{display:inline-block;flex:0 0 auto;font-family:'Barlow Condensed',sans-serif;font-size:9.5px;letter-spacing:.04em;padding:1px 4px;border-radius:4px;border:1px solid rgba(200,155,60,.45);color:var(--gold);white-space:nowrap}
 .teams{display:grid;grid-template-columns:1fr;gap:10px;margin-top:10px}
 .team{border-radius:16px;border:1px solid var(--line);padding:12px 12px 6px;position:relative;overflow:hidden;background:var(--panel)}
 .team.blue{border-color:rgba(74,134,255,.34);background:linear-gradient(180deg,rgba(74,134,255,.10),var(--panel) 58%)}
@@ -1273,9 +1274,47 @@ function powerOf(e){
   e._pw = 0.50*tierPct + 0.35*wrPct + 0.15*(kd/5*100);
   return e._pw;
 }
+/* ---- 비주력 라인 티어 하향 ----
+   팀짜기에서 주력이 아닌 라인에 세우면 체감 전력이 떨어진다.
+   명단 `포지션`(예: '정글/원딜/서폿')에 적힌 자리만 주력으로 보고, '전 포지션'은 전부 주력으로 본다.
+   비주력 라인은 티어 2단계(디비전 두 칸 = 0.50) 낮춰 계산한다(TIER_VAL 1대티어=1.0 → 1단계=0.25).
+   티어 비중이 0.50 이므로 전력에서는 0.50 × (0.50/6×100) = 4.17pt 가 깎인다.
+   최저 티어(브론즈)도 똑같이 4.17pt 깎아 모든 비주력 배치가 같은 무게를 갖는다. */
+var NONMAIN_TIER_DROP = 0.50;                                    /* 비주력 라인 티어 하향(2단계) */
+var NONMAIN_PW_DROP = 0.50*(NONMAIN_TIER_DROP/6*100);            /* 전력 환산 = 4.17pt */
+function posListOf(e){
+  if (!e._posList) e._posList = String(e.pos||'').split('/').map(function(s){ return s.trim(); }).filter(Boolean);
+  return e._posList;
+}
+function isMainPos(e, pos){
+  if (!e._main){
+    var raw = posListOf(e), all = raw.indexOf('전 포지션') >= 0, m = {};
+    /* 포지션 칸이 비어 있으면 판단할 수 없으므로 하향하지 않는다 */
+    for (var i=0;i<POS.length;i++) m[POS[i]] = all || raw.indexOf(POS[i]) >= 0;
+    e._main = m;
+    e._mainKnown = raw.length > 0;
+  }
+  if (!e._mainKnown) return true;
+  return !!e._main[pos];
+}
+/* 해당 라인에 섰을 때의 실효 전력 — 비주력 라인이면 티어 2단계(4.17pt) 낮춘 값 */
+function powerAt(e, pos){
+  var pw = powerOf(e);
+  if (!pos || isMainPos(e, pos)) return pw;
+  return pw - NONMAIN_PW_DROP;
+}
+/* 라인별 실효 전력(POS 순서) — 배정 후보 계산에서 매번 다시 만들지 않도록 캐시 */
+function effPowers(e){
+  if (!e._eff){
+    var out = [];
+    for (var i=0;i<POS.length;i++) out.push(powerAt(e, POS[i]));
+    e._eff = out;
+  }
+  return e._eff;
+}
 function fitOf(e, pos){
   if (!e._fit){
-    var raw = String(e.pos||'').split('/').map(function(s){ return s.trim(); }).filter(Boolean);
+    var raw = posListOf(e);
     var f = {};
     var all = raw.indexOf('전 포지션') >= 0;
     for (var i=0;i<POS.length;i++){
@@ -1340,8 +1379,8 @@ function teamPlans(team){
   var n = sets.length * perms.length;
   var pen = new Float64Array(n), pw = new Float64Array(n*L);
   var ps = new Uint8Array(n*m), od = new Uint8Array(n*m);
-  var own = [], i, j, k;
-  for (i=0;i<m;i++) own.push(powerOf(team[i]));
+  var eff = [], i, j, k;
+  for (i=0;i<m;i++) eff.push(effPowers(team[i]));
   var idx = 0;
   for (var s=0;s<sets.length;s++){
     var set = sets[s];
@@ -1350,7 +1389,7 @@ function teamPlans(team){
       for (j=0;j<L;j++) pw[base+j] = -1;
       for (k=0;k<m;k++){
         var e = team[order[k]];
-        pw[base + set[k]] = own[order[k]];
+        pw[base + set[k]] = eff[order[k]][set[k]];   /* 비주력 라인은 티어 2단계 낮춘 실효 전력 */
         penSum += 1 - fitOf(e, POS[set[k]]);
         ps[ob+k] = set[k];
         od[ob+k] = order[k];
@@ -1430,22 +1469,41 @@ function laneGaps(bPw, rPw){
   return {gaps:gaps, sum:sum, avg:n ? sum/n : 0, max:mx, rms:n ? Math.sqrt(ss/n) : 0, n:n};
 }
 function laneScore(L){ return L.rms*LANE_W_RMS + L.max*LANE_W_MAX; }
-/* 화면·복사에서 쓰는 라인 격차(배정 결과만 있으면 계산) */
+/* 화면·복사에서 쓰는 라인 격차(배정 결과만 있으면 계산). 라인 전력은 그 자리의 실효 전력이다. */
 function lanesOf(sp){
   if (sp.lanes) return sp.lanes;
+  var sB = sp.slotsB || {}, sR = sp.slotsR || {};
   var b = [], r = [];
   for (var i=0;i<POS.length;i++){
-    b.push(sp.slotsB[POS[i]] ? powerOf(sp.slotsB[POS[i]]) : -1);
-    r.push(sp.slotsR[POS[i]] ? powerOf(sp.slotsR[POS[i]]) : -1);
+    b.push(sB[POS[i]] ? powerAt(sB[POS[i]], POS[i]) : -1);
+    r.push(sR[POS[i]] ? powerAt(sR[POS[i]], POS[i]) : -1);
   }
   return laneGaps(b, r);
 }
+/* 배정안(라인별 실효 전력, 빈자리 -1)의 합·인원·평균 */
+function planSum(pw){
+  var sum = 0, n = 0;
+  for (var i=0;i<pw.length;i++) if (pw[i] >= 0){ sum += pw[i]; n++; }
+  return {sum:sum, n:n, avg:n ? sum/n : 0};
+}
+/* 이 배정에서 주력이 아닌 라인에 선 사람들(화면·복사 안내용) */
+function offLaneList(sp){
+  var out = [];
+  ['blue','red'].forEach(function(side){
+    var slots = (side === 'blue' ? sp.slotsB : sp.slotsR) || {};
+    POS.forEach(function(pos){
+      var e = slots[pos];
+      if (e && !isMainPos(e, pos)) out.push({name:e.name, pos:pos, side:side, drop:powerOf(e)-powerAt(e,pos)});
+    });
+  });
+  return out;
+}
 function evalSplit(blue, red){
-  var pb = 0, pr = 0, i;
-  for (i=0;i<blue.length;i++) pb += powerOf(blue[i]);
-  for (i=0;i<red.length;i++) pr += powerOf(red[i]);
   var asg = assignBoth(blue, red);
-  var avgB = pb/Math.max(blue.length,1), avgR = pr/Math.max(red.length,1);
+  /* 팀 평균은 '그 라인에 섰을 때의 실효 전력'으로 낸다(비주력 라인 하향 반영) */
+  var sb = planSum(asg.b.pw), sr = planSum(asg.r.pw);
+  var pb = sb.sum, pr = sr.sum;
+  var avgB = sb.n ? sb.avg : 0, avgR = sr.n ? sr.avg : 0;
   var delta = Math.abs(avgB-avgR);
   var pen = asg.b.pen + asg.r.pen;
   var lanes = laneGaps(asg.b.pw, asg.r.pw);
@@ -1702,6 +1760,7 @@ function renderTeam(){
   else if (sp.delta < 6){ stCls='s-warn'; stName='조금 기움'; }
   else { stCls='s-bad'; stName='기울어짐'; }
   var L = lanesOf(sp);
+  var offs = offLaneList(sp).filter(function(o){ return o.drop > 0.01; });
   var lCls, lName;
   if (L.max < 10){ lCls='s-perfect'; lName='맞라인 팽팽'; }
   else if (L.max < 18){ lCls='s-good'; lName='맞라인 고름'; }
@@ -1720,6 +1779,7 @@ function renderTeam(){
     + laneRowHtml(sp, L)
     + '<p class="lanenote"><span>맞라인 최대 <b>'+L.max.toFixed(1)+'pt</b> · 평균 '+L.avg.toFixed(1)+'pt</span>'
     +   '<span class="bal-state '+lCls+'">'+lName+'</span></p>'
+    + (offs.length ? '<p class="lanenote"><span>비주력 라인 <b>'+offs.length+'</b>명 · 티어 2단계 낮춰 반영</span><span>'+esc(offs.map(function(o){ return o.pos; }).join('·'))+'</span></p>' : '')
     + '</div>';
 
   html += '<div class="teams">'+teamCard('blue','블루팀',sp.slotsB,sp.pb,sp.blue,'')+teamCard('red','레드팀',sp.slotsR,sp.pr,sp.red,'')+'</div>';
@@ -1756,10 +1816,13 @@ function laneRowHtml(sp, L){
   return '<div class="lanegrid">' + POS.map(function(pos, i){
     var b = sp.slotsB[pos], r = sp.slotsR[pos], g = L.gaps[i];
     if (!b || !r || g == null) return '<div class="lanecell"><span class="lp">'+pos+'</span><span class="lg even">—</span></div>';
-    var d = powerOf(b) - powerOf(r);
+    var bp = powerAt(b, pos), rp = powerAt(r, pos);
+    var d = bp - rp;
     var cls = Math.abs(d) < 0.05 ? 'even' : (d > 0 ? 'up' : 'dn');
     var txt = (d > 0 ? '+' : (d < 0 ? '−' : '')) + Math.abs(d).toFixed(1);
-    return '<div class="lanecell" title="'+esc(pos+' · '+b.name+' '+powerOf(b).toFixed(1)+' vs '+r.name+' '+powerOf(r).toFixed(1))+'"'
+    var tip = pos + ' · ' + b.name + ' ' + bp.toFixed(1) + (isMainPos(b,pos) ? '' : ' (비주력)')
+      + ' vs ' + r.name + ' ' + rp.toFixed(1) + (isMainPos(r,pos) ? '' : ' (비주력)');
+    return '<div class="lanecell" title="'+esc(tip)+'"'
       + '><span class="lp">'+pos+'</span><span class="lg '+cls+'">'+txt+'</span></div>';
   }).join('') + '</div>';
 }
@@ -1768,9 +1831,11 @@ function teamCard(cls, name, slots, total, team, extra){
   var rows = POS.map(function(pos){
     var e = slots[pos];
     if (!e) return '<div class="slot empty"><span class="pos">'+pos+'</span><div class="pwrap"><span class="pname">— 비어 있음</span></div><span class="pval"></span></div>';
-    var p = powerOf(e);
-    return '<div class="slot"><span class="pos">'+pos+'</span>'
-      + '<div class="pwrap"><span class="pname"><span>'+esc(e.name)+'</span><em class="tmini '+tCls(e.tier)+'" style="font-style:normal">'+esc(tierLabel(e.tier))+'</em></span>'
+    var p = powerAt(e, pos), off = !isMainPos(e, pos);
+    var tip = off ? (pos + ' 비주력 라인 · 티어 2단계 하향 (−' + NONMAIN_PW_DROP.toFixed(1) + 'pt)') : (pos + ' 주력 라인');
+    return '<div class="slot" title="'+esc(tip)+'"><span class="pos">'+pos+'</span>'
+      + '<div class="pwrap"><span class="pname"><span>'+esc(e.name)+'</span><em class="tmini '+tCls(e.tier)+'" style="font-style:normal">'+esc(tierLabel(e.tier))+'</em>'
+      + (off ? '<em class="offtag" style="font-style:normal" title="'+esc(tip)+'">비주력</em>' : '')+'</span>'
       + '<span class="pbar"><i style="width:'+Math.min(p,100).toFixed(0)+'%"></i></span></div>'
       + '<span class="pval">'+p.toFixed(1)+'</span></div>';
   }).join('');
@@ -1810,6 +1875,8 @@ function buildTeamText(sp){
   lines.push('────────────');
   var L = lanesOf(sp);
   lines.push('맞라인 최대 Δ'+L.max.toFixed(1)+'pt · 평균 Δ'+L.avg.toFixed(1)+'pt');
+  var offs = offLaneList(sp).filter(function(o){ return o.drop > 0.01; });
+  if (offs.length) lines.push('※ 비주력 라인 ' + offs.length + '명은 티어 2단계 낮춰 반영');
   lines.push('전력차 Δ'+sp.delta.toFixed(1)+' · 균형 '+(sp.delta<1.5?'완벽':sp.delta<3?'좋음':sp.delta<6?'보통':'기움'));
   return lines.join('\n');
 }
@@ -2692,6 +2759,10 @@ try{ window.__portal = { kidHash:kidHash, kk:kkGet, redirect:KAKAO_REDIRECT, acc
     return {gaps:L.gaps, sum:L.sum, avg:L.avg, max:L.max, rms:L.rms, n:L.n};
   },
   power:function(e){ return powerOf(e); },
+  /* 그 라인에 섰을 때의 실효 전력(비주력 라인은 티어 2단계 하향) */
+  powerAt:function(e, pos){ return powerAt(e, pos); },
+  isMainPos:function(e, pos){ return isMainPos(e, pos); },
+  offLane:function(sp){ return offLaneList(sp || {}); },
   positions:function(){ return POS.slice(); },
   groups:function(){
     var s = snapshot(), g = {in:[], wait:[], none:[]};
