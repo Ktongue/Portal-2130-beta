@@ -7,6 +7,9 @@
 <meta name="color-scheme" content="dark light">
 <meta name="theme-color" content="#070C14">
 <title>Club 1130 · 내전 매칭</title>
+<link rel="icon" type="image/png" href="logo.png">
+<link rel="apple-touch-icon" href="logo.png">
+<meta property="og:image" content="logo.png">
 <style>
 :root{
   --bg:#070C14;
@@ -157,6 +160,11 @@ input,select,textarea{font:inherit;color:inherit}
   padding-top:env(safe-area-inset-top);
 }
 .hud-in{max-width:1080px;margin:0 auto;padding:9px 14px 9px;display:flex;align-items:center;gap:11px}
+.brand-logo{
+  width:36px;height:36px;border-radius:10px;flex:0 0 auto;display:block;
+  object-fit:cover;background:#000;border:1px solid var(--line-gold);
+  box-shadow:0 0 14px -4px rgba(10,200,185,.55),inset 0 0 10px rgba(0,0,0,.6);
+}
 .mark{width:34px;height:34px;position:relative;display:grid;place-items:center;flex:0 0 auto}
 .mark::before{
   content:'';width:26px;height:26px;border:1.5px solid var(--gold);border-radius:6px;transform:rotate(45deg);
@@ -256,6 +264,45 @@ input,select,textarea{font:inherit;color:inherit}
 .slot-foot{display:flex;align-items:center;justify-content:space-between;margin-top:9px;font-size:12px;color:var(--ink-2)}
 .slot-foot b{color:var(--ink);font-family:'JetBrains Mono',monospace;font-size:13px}
 .slot-foot .clan{color:var(--ink-3);font-size:11px}
+
+/* ---------- match bar (예정된 매치 선택) ---------- */
+.mbar{display:flex;gap:7px;overflow-x:auto;padding:12px 2px 4px;margin:0 -2px;scrollbar-width:none;-ms-overflow-style:none}
+.mbar::-webkit-scrollbar{display:none}
+.mcard{
+  flex:0 0 auto;display:flex;flex-direction:column;gap:2px;align-items:flex-start;
+  min-width:132px;max-width:200px;padding:9px 11px;border-radius:13px;border:1px solid var(--line);
+  background:var(--panel);color:var(--ink-2);text-align:left;transition:.15s;position:relative;
+}
+.mcard:active{transform:scale(.985)}
+.mcard .mrow1{display:flex;align-items:center;gap:5px;width:100%;min-width:0}
+.mcard .mk{font-size:13px;line-height:1;flex:0 0 auto}
+.mcard .mt{font-size:12.5px;font-weight:700;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1}
+.mcard .md{font-family:'JetBrains Mono',monospace;font-size:10.5px;color:var(--ink-3);white-space:nowrap}
+.mcard .mc{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--ink-2);margin-top:2px}
+.mcard .mc b{color:var(--mint);font-weight:700}
+.mcard .msrc{position:absolute;top:7px;right:8px;font-size:8.5px;font-weight:700;letter-spacing:.04em;color:var(--ink-3);border:1px solid var(--line);border-radius:4px;padding:0 3px;background:var(--panel-2)}
+.mcard.on{border-color:var(--line-gold);background:linear-gradient(160deg,rgba(200,155,60,.18),rgba(200,155,60,.04) 60%),var(--panel)}
+.mcard.on .mt{color:var(--gold-bright)}
+.mcard.on .md{color:var(--ink-2)}
+.mcard.on::after{content:'';position:absolute;left:11px;right:11px;bottom:-1px;height:2px;border-radius:2px;background:var(--gold);box-shadow:0 0 10px rgba(200,155,60,.8)}
+.madd{
+  flex:0 0 auto;display:flex;align-items:center;gap:5px;justify-content:center;min-width:96px;
+  padding:9px 11px;border-radius:13px;border:1px dashed rgba(10,200,185,.5);
+  background:var(--mint-dim);color:var(--mint);font-size:12px;font-weight:700;
+}
+.madd .plus{width:16px;height:16px;border-radius:5px;border:1px solid rgba(10,200,185,.55);display:grid;place-items:center;font-size:11px;line-height:1}
+.mbar-note{font-size:10.5px;color:var(--ink-3);padding:2px 3px 0;line-height:1.5}
+
+/* 새 벙개 열기 시트 */
+.mmform{display:grid;grid-template-columns:1fr;gap:8px}
+.mmform .row{display:flex;gap:7px}
+.mmform .row label{flex:1}
+.mmform label{display:flex;flex-direction:column;gap:4px;font-size:10.5px;color:var(--ink-3);letter-spacing:.04em;min-width:0}
+.mmform input,.mmform select{
+  background:var(--panel-2);border:1px solid var(--line);border-radius:9px;padding:9px 10px;min-height:40px;font-size:14px;width:100%;
+}
+.mmform input:focus,.mmform select:focus{outline:none;border-color:var(--mint)}
+.mmform .btn{justify-content:center;margin-top:2px}
 
 /* ---------- roster ---------- */
 .toolbar{display:flex;gap:7px;align-items:center;margin:12px 0 9px}
@@ -620,7 +667,7 @@ details.formula .fx code{font-family:'JetBrains Mono',monospace;color:var(--gold
 <body>
 <header class="hud">
   <div class="hud-in">
-    <div class="mark" aria-hidden="true"></div>
+    <img class="brand-logo" src="logo.png" alt="Club 1130" width="36" height="36">
     <div class="brand">
       <div class="brand-name">CLUB <b>1130</b></div>
       <div class="brand-sub">사내 롤 동호회 · 내전 매칭</div>
@@ -644,10 +691,13 @@ details.formula .fx code{font-family:'JetBrains Mono',monospace;color:var(--gold
 
   <!-- ============ LOBBY ============ -->
   <section class="panel on" id="p-lobby">
+    <div class="mbar" id="matchBar" aria-label="예정된 매치"></div>
+    <p class="mbar-note" id="matchNote"></p>
+
     <div class="card hero">
       <div class="hero-in">
         <div class="hero-top">
-          <span class="eyebrow">Next Scrimmage</span>
+          <span class="eyebrow" id="heroKicker">Next Scrimmage</span>
           <span class="dot-live"><i></i><span id="liveState">모집 중</span></span>
         </div>
         <div class="dt-row">
@@ -799,6 +849,30 @@ details.formula .fx code{font-family:'JetBrains Mono',monospace;color:var(--gold
   </div>
 </div>
 
+<div class="sheetwrap" id="mmWrap" hidden>
+  <div class="scrim" data-mmclose="1"></div>
+  <div class="sheet">
+    <div class="sheet-top"><b>새 벙개 열기</b><button data-mmclose="1">닫기</button></div>
+    <div class="mmform">
+      <label>제목<input id="mmTitle" maxlength="30" placeholder="예: 주말 벙개" autocomplete="off"></label>
+      <div class="row">
+        <label>날짜<input id="mmDate" type="date"></label>
+        <label>시간<input id="mmTime" type="time"></label>
+      </div>
+      <label>유형
+        <select id="mmKind">
+          <option value="벙개">⚡ 벙개</option>
+          <option value="오프">🏢 오프내전</option>
+          <option value="정기">🏆 정기전</option>
+        </select>
+      </label>
+      <label>메모 · 장소<input id="mmPlace" maxlength="40" placeholder="예: 을지로 65 T타워 근처" autocomplete="off"></label>
+      <p class="sheet-hint">방을 열면 위 매치 카드에 바로 생기고, 참가 신청·팀짜기·MVP 는 그 방 기준으로 따로 쌓입니다.</p>
+      <button class="btn mint" id="mmCreate" type="button">방 열기</button>
+    </div>
+  </div>
+</div>
+
 <div class="sheetwrap" id="kkWrap" hidden>
   <div class="scrim" data-kkclose="1"></div>
   <div class="sheet">
@@ -853,11 +927,77 @@ function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){ ret
 function todayStr(){ var d=new Date(); return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()); }
 function fmtDate(s){ if(!s) return ''; var p=s.split('-'); if(p.length<3) return s; var d=new Date(+p[0], +p[1]-1, +p[2]); var wd='일월화수목금토'[d.getDay()]; return (+p[1])+'.'+(+p[2])+' ('+wd+')'; }
 
-/* ============ match schedule ============ */
+/* ============ matches (여러 매치: 일정 조회 + 벙개 모집) ============
+   - matches[] : 기본 매치(base, 「베타_설정」 날짜·시간) + 새로 연 벙개 + 시트 「일정확인」 행사
+   - 참가·용병·MVP 저장 키는 매치별로 나뉩니다.
+     기본 매치는 예전 키 그대로(p1130.rsvp.이름), 새 매치는 p1130.rsvpm.<매치ID>.이름 */
+var BASE_ID = 'base';
+var MI = 'p1130.match.id', MM = 'p1130.matches';
+var RS_M = 'p1130.rsvpm.', GP_M = 'p1130.guestm.';
 var matchDate = LS.get(MD) || todayStr();
 var matchTime = LS.get(MT) || '21:30';
+var matches = [];
+var curMatchId = LS.get(MI) || BASE_ID;
 $('#mDate').value = matchDate;
 $('#mTime').value = matchTime;
+
+function kindEmoji(k){ return k === '오프' ? '🏢' : (k === '정기' ? '🏆' : '⚡'); }
+function kindName(k){ return k === '오프' ? '오프내전' : (k === '정기' ? '정기전' : '벙개'); }
+function ymdToDate(ymd){
+  var p = String(ymd || '').split('-');
+  if (p.length < 3) return null;
+  return new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
+}
+function isWeekendYmd(ymd){
+  var d = ymdToDate(ymd);
+  if (!d) return false;
+  return d.getDay() === 0 || d.getDay() === 6;
+}
+function defaultTitle(kind, date){
+  if (kind === '오프') return '오프 내전';
+  if (kind === '정기') return '정기 내전';
+  return isWeekendYmd(date) ? '주말 벙개' : '벙개';
+}
+function baseMatchLocal(){
+  var kind = isWeekendYmd(matchDate) ? '벙개' : '정기';
+  return { id:BASE_ID, title:defaultTitle(kind, matchDate), kind:kind, date:matchDate, time:matchTime,
+           place:'', source:'base', editable:true };
+}
+function byWhen(a, b){
+  if (a.date !== b.date) return a.date < b.date ? -1 : 1;
+  if ((a.time||'') !== (b.time||'')) return (a.time||'') < (b.time||'') ? -1 : 1;
+  if (a.id === BASE_ID) return -1;
+  if (b.id === BASE_ID) return 1;
+  return 0;
+}
+function curMatch(){
+  for (var i = 0; i < matches.length; i++) if (matches[i].id === curMatchId) return matches[i];
+  return matches[0] || null;
+}
+function ensureMatches(){
+  if (!matches.length) matches = [baseMatchLocal()];
+  var found = false;
+  for (var i = 0; i < matches.length; i++) if (matches[i].id === curMatchId) found = true;
+  if (!found) curMatchId = matches[0].id;
+  return curMatch();
+}
+function syncMatchGlobals(){
+  var m = curMatch();
+  if (!m) return;
+  matchDate = m.date || todayStr();
+  matchTime = m.time || '21:30';
+  LS.set(MD, matchDate);
+  LS.set(MT, matchTime);
+}
+/** 저장 키: 매치별 분리 (기본 매치는 예전 키 그대로) */
+function rKeyFor(id, name){ return (id === BASE_ID ? RS : RS_M + id + '.') + name; }
+function rKey(name){ return rKeyFor(curMatchId, name); }
+function gPrefixFor(id){ return id === BASE_ID ? GP : GP_M + id + '.'; }
+function gPrefix(){ return gPrefixFor(curMatchId); }
+function mvpPrefixFor(m){ return 'p1130.mvp.' + (m.id === BASE_ID ? m.date : m.id) + '.'; }
+function cmtPrefixFor(m){ return 'p1130.mvpc.' + (m.id === BASE_ID ? m.date : m.id) + '.'; }
+function mvpPrefix(){ var m = curMatch() || {id:BASE_ID, date:matchDate}; return mvpPrefixFor(m); }
+function cmtPrefix(){ var m = curMatch() || {id:BASE_ID, date:matchDate}; return cmtPrefixFor(m); }
 
 function matchStart(){ return new Date(matchDate+'T'+(matchTime||'21:30')+':00'); }
 function countdownText(){
@@ -873,9 +1013,155 @@ function countdownText(){
   return '지난 일정 · 다음 일정을 잡아 주세요';
 }
 
+/* ---------- 매치 카드 ---------- */
+function dayDiff(ymd){
+  var a = ymdToDate(ymd), b = ymdToDate(todayStr());
+  if (!a || !b) return 0;
+  return Math.round((a.getTime()-b.getTime())/86400000);
+}
+function fmtShort(ymd){ var p = String(ymd||'').split('-'); return p.length < 3 ? ymd : (+p[1])+'/'+(+p[2]); }
+function matchWhenLabel(m){
+  var d = dayDiff(m.date);
+  var head = d === 0 ? '오늘' : (d === 1 ? '내일' : (d === -1 ? '어제' : fmtShort(m.date)));
+  return head + ' ' + (m.time || '21:30');
+}
+/** 매치별 참가 인원(로컬 저장값 기준 — 데모·LIVE 동일) */
+function countFor(id){
+  var inN = 0, waitN = 0;
+  MEMBERS.forEach(function(m){
+    var v = LS.get(rKeyFor(id, m.n));
+    if (!v) return;
+    if (v.indexOf('in|') === 0) inN++;
+    else if (v.indexOf('wait|') === 0) waitN++;
+  });
+  LS.keys(gPrefixFor(id)).forEach(function(k){
+    try{
+      var g = JSON.parse(LS.get(k)||'{}');
+      if (g.st === 'in') inN++;
+      else if (g.st === 'wait') waitN++;
+    }catch(e){}
+  });
+  return {in:inN, wait:waitN};
+}
+function renderMatchBar(){
+  var box = $('#matchBar');
+  if (!box) return;
+  ensureMatches();
+  var html = matches.map(function(m){
+    var c = countFor(m.id);
+    var on = m.id === curMatchId;
+    var src = m.source === 'schedule' ? '<span class="msrc">시트</span>' : '';
+    return '<button class="mcard'+(on?' on':'')+'" type="button" data-mid="'+esc(m.id)+'" aria-pressed="'+(on?'true':'false')+'">'
+      + src
+      + '<span class="mrow1"><span class="mk">'+kindEmoji(m.kind)+'</span><span class="mt">'+esc(m.title)+'</span></span>'
+      + '<span class="md">'+esc(matchWhenLabel(m))+'</span>'
+      + '<span class="mc"><b>'+c.in+'</b>/'+MAX+(c.wait ? ' · 대기 '+c.wait : '')+'</span>'
+      + '</button>';
+  }).join('');
+  html += '<button class="madd" type="button" id="mAdd" aria-label="새 벙개 열기"><span class="plus">+</span>벙개 열기</button>';
+  box.innerHTML = html;
+  var note = $('#matchNote');
+  var m = curMatch();
+  if (note && m){
+    var t = m.place ? m.title + ' · ' + m.place : '';
+    if (m.source === 'schedule') t = (t ? t + ' · ' : '') + '시트 「일정확인」 일정';
+    if (m.editable === false && m.source === 'schedule') t += ' · 날짜·시간은 시트에서 바꿔 주세요';
+    note.textContent = t;
+  }
+}
+function selectMatch(id){
+  if (!id || id === curMatchId) return;
+  var found = false;
+  for (var i = 0; i < matches.length; i++) if (matches[i].id === id) found = true;
+  if (!found) return;
+  curMatchId = id;
+  LS.set(MI, id);
+  syncMatchGlobals();
+  render();
+  var m = curMatch();
+  if (m) toast(m.title + ' 방으로 전환');
+}
+function openMatchSheet(){
+  var m = curMatch() || baseMatchLocal();
+  if ($('#mmTitle')) $('#mmTitle').value = '';
+  if ($('#mmDate')) $('#mmDate').value = m.date || todayStr();
+  if ($('#mmTime')) $('#mmTime').value = '21:30';
+  if ($('#mmKind')) $('#mmKind').value = '벙개';
+  if ($('#mmPlace')) $('#mmPlace').value = '';
+  if ($('#mmWrap')) $('#mmWrap').hidden = false;
+}
+function closeMatchSheet(){ if ($('#mmWrap')) $('#mmWrap').hidden = true; }
+function localMatches(){
+  try{ var v = JSON.parse(LS.get(MM)||'[]'); return v && v.length ? v : []; }catch(e){ return []; }
+}
+function saveLocalMatches(list){ LS.set(MM, JSON.stringify(list)); }
+function normMatch(m){
+  var id = String((m && m.id) || BASE_ID);
+  var kind = (m && m.kind) || '벙개';
+  var date = String((m && m.date) || '').slice(0,10) || todayStr();
+  return {
+    id:id,
+    title:String((m && m.title) || defaultTitle(kind, date)),
+    kind:kind,
+    date:date,
+    time:String((m && m.time) || '21:30'),
+    place:(m && m.place) || '',
+    source:(m && m.source) || (id === BASE_ID ? 'base' : 'match'),
+    editable:(m && m.editable !== undefined) ? !!m.editable : (id === BASE_ID)
+  };
+}
+function mergeLocalMatches(list){
+  var out = list.slice();
+  localMatches().forEach(function(m){
+    if (!m || !m.id) return;
+    var has = false;
+    for (var i = 0; i < out.length; i++) if (out[i].id === m.id) has = true;
+    if (!has) out.push(normMatch(m));
+  });
+  return out.sort(byWhen);
+}
+function createMatchFromForm(){
+  var title = String(($('#mmTitle') && $('#mmTitle').value) || '').trim();
+  var date = ($('#mmDate') && $('#mmDate').value) || todayStr();
+  var time = ($('#mmTime') && $('#mmTime').value) || '21:30';
+  var kind = ($('#mmKind') && $('#mmKind').value) || '벙개';
+  var place = String(($('#mmPlace') && $('#mmPlace').value) || '').trim().slice(0, 40);
+  if (!title){ toast('매치 제목을 적어 주세요'); if ($('#mmTitle')) $('#mmTitle').focus(); return; }
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)){ toast('날짜를 골라 주세요'); return; }
+  title = title.slice(0, 30);
+  var btn = $('#mmCreate');
+  if (btn) btn.disabled = true;
+  if (API){
+    sendAction({action:'create_match', title:title, date:date, time:time, kind:kind, place:place}, function(st){
+      if (btn) btn.disabled = false;
+      if (!st || st.ok !== true){ toast('방을 열지 못했습니다 · 잠시 뒤 다시'); return; }
+      var id = st.createdMatchId || '';
+      if (!id && st.matches){
+        for (var i = st.matches.length - 1; i >= 0; i--){
+          var mm = st.matches[i];
+          if (mm && mm.source === 'match' && mm.date === date && mm.title === title){ id = mm.id; break; }
+        }
+      }
+      closeMatchSheet();
+      if (id) selectMatch(id);
+      else render();
+      toast('새 방을 열었습니다 · ' + title);
+    });
+    return;
+  }
+  var local = { id:'m'+Date.now().toString(36), title:title, kind:kind, date:date, time:time, place:place, source:'match', editable:true };
+  var lm = localMatches(); lm.push(local); saveLocalMatches(lm);
+  matches.push(normMatch(local));
+  matches.sort(byWhen);
+  curMatchId = local.id; LS.set(MI, curMatchId); syncMatchGlobals();
+  closeMatchSheet();
+  render();
+  toast('새 방을 열었습니다 · ' + title);
+}
+
 /* ============ rsvp model ============ */
 function rsvpOf(name){
-  var v = LS.get(RS+name);
+  var v = LS.get(rKey(name));
   if (!v) return null;
   var i = v.indexOf('|');
   var st = i<0 ? v : v.slice(0,i);
@@ -883,11 +1169,12 @@ function rsvpOf(name){
   return {st:st, ts:ts};
 }
 function guests(){
-  return LS.keys(GP).map(function(k){
+  var pre = gPrefix(), cut = pre.length;
+  return LS.keys(pre).map(function(k){
     try{
       var g = JSON.parse(LS.get(k)||'{}');
       if (!g || !g.name) return null;
-      return {key:'g:'+k.slice(GP.length), gkey:k, name:g.name, riot:'용병', tier:g.tier||'-', pos:g.pos||'전 포지션', team:'용병', m:null, st:g.st||null, ts:g.ts||0, guest:true};
+      return {key:'g:'+k.slice(cut), gkey:k, name:g.name, riot:'용병', tier:g.tier||'-', pos:g.pos||'전 포지션', team:'용병', m:null, st:g.st||null, ts:g.ts||0, guest:true};
     }catch(e){ return null; }
   }).filter(Boolean);
 }
@@ -920,8 +1207,8 @@ function setStatus(e, st, keepTs){
     g.ts = ts;
     LS.set(e.gkey, JSON.stringify(g));
   } else {
-    if (st === 'none') LS.del(RS+e.name);
-    else LS.set(RS+e.name, st+'|'+ts);
+    if (st === 'none') LS.del(rKey(e.name));
+    else LS.set(rKey(e.name), st+'|'+ts);
   }
 }
 function promoteOne(){
@@ -1085,6 +1372,7 @@ function aceVariant(sp){
 /* ============ render: hero ============ */
 function renderHero(){
   var s = snapshot();
+  var m = curMatch();
   var inN = s.conf.length, waitN = s.wait.length;
   var slots = '';
   for (var i=0;i<MAX;i++){
@@ -1097,10 +1385,12 @@ function renderHero(){
   $('#cntAll').textContent = '회원 '+MEMBERS.length+'명 · 누적 '+totalGames()+'경기';
   $('#countdown').textContent = countdownText();
   $('#liveState').textContent = inN>=MAX ? '10명 확정' : (inN>0 ? '모집 중' : '모집 전');
+  if (m && $('#heroKicker')) $('#heroKicker').textContent = kindEmoji(m.kind) + ' ' + m.title;
   var badge = $('#tabBadge');
   if (badge) { badge.textContent = inN; badge.style.display = inN>0 ? 'grid' : 'none'; }
-  $('#mDate').value = matchDate;
-  $('#mTime').value = matchTime;
+  var canEdit = !m || m.editable !== false;
+  if ($('#mDate')){ $('#mDate').value = matchDate; $('#mDate').disabled = !canEdit; }
+  if ($('#mTime')){ $('#mTime').value = matchTime; $('#mTime').disabled = !canEdit; }
 }
 function totalGames(){
   var t = 0;
@@ -1291,8 +1581,10 @@ function teamCard(cls, name, slots, total, team, extra){
 
 /* ============ copy ============ */
 function buildTeamText(sp){
+  var cm = curMatch();
   var lines = [];
   lines.push('🎮 Club 1130 · 내전 팀 배정');
+  if (cm && cm.title) lines.push('🗂 ' + cm.title);
   lines.push('📅 '+fmtDate(matchDate)+' '+(matchTime||'21:30'));
   lines.push('────────────');
   lines.push('🔵 블루팀 · 예상 '+sp.avgB.toFixed(1));
@@ -1399,7 +1691,8 @@ function vid(){
 function mvpPrefix(){ return 'p1130.mvp.'+matchDate+'.'; }
 function cmtPrefix(){ return 'p1130.mvpc.'+matchDate+'.'; }
 function renderMvp(){
-  $('#mvpDate').textContent = fmtDate(matchDate);
+  var cm = curMatch();
+  $('#mvpDate').textContent = cm ? (cm.title + ' · ' + fmtDate(cm.date)) : fmtDate(matchDate);
   var s = snapshot();
   var cands = s.conf.length ? s.conf : s.wait;
   if (!cands.length){
@@ -1732,6 +2025,7 @@ function renderMe(){
   var snap = snapshot();
   var e = snap.all.filter(function(x){ return !x.guest && x.name === s.member; })[0];
   var st = e ? stateOf(e.key, snap) : null;
+  var lead = (curMatch() || {}).id === BASE_ID ? '오늘 ' : '';
   box.hidden = false;
   box.innerHTML = '<div class="card mecard"><div class="mecard-in">'
     + '<div class="merow"><span class="mekk">카카오</span><b>' + esc(s.member) + '</b>'
@@ -1740,7 +2034,7 @@ function renderMe(){
     + (st === 'in' ? '참가 확정' : (st === 'wait' ? '대기' : '미신청')) + '</span></div>'
     + '<div class="mebtns">'
     + '<button class="btn ' + (st === 'in' ? '' : 'mint') + '" type="button" data-me="in">'
-    + (st === 'in' ? '오늘 참가 취소' : '오늘 참가 신청') + '</button>'
+    + (st === 'in' ? lead + '참가 취소' : lead + '참가 신청') + '</button>'
     + '<button class="btn" type="button" data-me="acct">내 계정</button>'
     + '</div></div></div>';
 }
@@ -1793,52 +2087,87 @@ function syncNow(quiet){
     setSyncBadge('err', '시트 연결 실패 · 잠시 뒤 다시 시도합니다');
   });
 }
-function sendAction(payload){
-  if (!API) return;
+function sendAction(payload, cb){
+  if (!API) { if (cb) cb(null); return; }
   apiPost(payload).then(function(st){
     if (st && st.ok === true){
       applyState(st);
       setSyncBadge('live', '시트에 저장됨 · ' + hhmm(new Date()));
+      if (cb) cb(st);
     } else {
       toast('시트 저장 실패 · 이 화면에만 반영했습니다');
       setSyncBadge('err', '시트 저장 실패 · 이 화면에만 반영');
+      if (cb) cb(null);
     }
   })['catch'](function(){
     toast('시트 저장 실패 · 이 화면에만 반영했습니다');
     setSyncBadge('err', '시트 저장 실패 · 이 화면에만 반영');
+    if (cb) cb(null);
+  });
+}
+
+/** 매치별 신청·용병·MVP 를 브라우저 저장소에 풀어쓰기 */
+function writePack(m, pack){
+  (pack.rsvp || []).forEach(function(r){
+    if (r && r.name && r.st) LS.set(rKeyFor(m.id, r.name), r.st + '|' + (Number(r.ts) || 0));
+  });
+  (pack.guests || []).forEach(function(g){
+    if (!g || !g.name) return;
+    var id = String(g.id || ('g' + Math.random().toString(36).slice(2, 8)));
+    LS.set(gPrefixFor(m.id) + id, JSON.stringify({name:g.name, tier:g.tier || '-', pos:g.pos || '전 포지션', st:g.st || null, ts:Number(g.ts) || 0}));
+  });
+  var mv = pack.mvp || {};
+  (mv.votes || []).forEach(function(v){
+    if (v && v.vid && v.name) LS.set(mvpPrefixFor(m) + v.vid, v.name);
+  });
+  (mv.comments || []).forEach(function(c){
+    if (!c || !c.text) return;
+    var id = String(c.id || c.vid || ('c' + Math.random().toString(36).slice(2, 8)));
+    LS.set(cmtPrefixFor(m) + id, JSON.stringify({who:c.who || '', text:c.text, at:Number(c.at) || 0}));
+  });
+}
+function clearDataKeys(){
+  ['p1130.rsvp', 'p1130.rsvpm', 'p1130.guest', 'p1130.guestm', 'p1130.mvp.', 'p1130.mvpm.', 'p1130.mvpc.', 'p1130.mvpcm.'].forEach(function(p){
+    LS.keys(p).forEach(function(k){ LS.del(k); });
   });
 }
 function applyState(st){
   if (!st) return;
   stateLoaded = true;
   if (st.members && st.members.length){ MEMBERS = st.members; }
+
   var mt = st.match || {};
-  if (mt.date){ matchDate = String(mt.date); LS.set(MD, matchDate); }
-  if (mt.time){ matchTime = String(mt.time); LS.set(MT, matchTime); }
+  var list = [];
+  if (st.matches && st.matches.length){
+    list = st.matches.map(normMatch);
+  } else {
+    /* 구형 Code.gs(아직 재배포 전) → 매치 하나로 fallback */
+    list = [normMatch({ id:BASE_ID, date:mt.date || matchDate, time:mt.time || matchTime, source:'base', editable:true })];
+  }
+  if (!API) list = mergeLocalMatches(list);
+  matches = list.sort(byWhen);
 
-  LS.keys(RS).forEach(function(k){ LS.del(k); });
-  (st.rsvp || []).forEach(function(r){
-    if (r && r.name && r.st) LS.set(RS + r.name, r.st + '|' + (Number(r.ts) || 0));
-  });
+  var ok = false, def = st.defaultMatchId || BASE_ID;
+  for (var i = 0; i < matches.length; i++) if (matches[i].id === curMatchId) ok = true;
+  if (!ok){
+    curMatchId = def;
+    ok = false;
+    for (var j = 0; j < matches.length; j++) if (matches[j].id === def) ok = true;
+    if (!ok && matches.length) curMatchId = matches[0].id;
+    LS.set(MI, curMatchId);
+  }
+  syncMatchGlobals();
 
-  LS.keys(GP).forEach(function(k){ LS.del(k); });
-  (st.guests || []).forEach(function(g){
-    if (!g || !g.name) return;
-    var id = String(g.id || ('g' + Math.random().toString(36).slice(2, 8)));
-    LS.set(GP + id, JSON.stringify({name:g.name, tier:g.tier || '-', pos:g.pos || '전 포지션', st:g.st || null, ts:Number(g.ts) || 0}));
-  });
-
-  var mv = st.mvp || {};
-  LS.keys(mvpPrefix()).forEach(function(k){ LS.del(k); });
-  (mv.votes || []).forEach(function(v){
-    if (v && v.vid && v.name) LS.set(mvpPrefix() + v.vid, v.name);
-  });
-  LS.keys(cmtPrefix()).forEach(function(k){ LS.del(k); });
-  (mv.comments || []).forEach(function(c){
-    if (!c || !c.text) return;
-    var id = String(c.id || c.vid || ('c' + Math.random().toString(36).slice(2, 8)));
-    LS.set(cmtPrefix() + id, JSON.stringify({who:c.who || '', text:c.text, at:Number(c.at) || 0}));
-  });
+  clearDataKeys();
+  for (var k = 0; k < matches.length; k++){
+    var m = matches[k];
+    var pack = st.byMatch ? st.byMatch[m.id] : null;
+    if (!pack){
+      if (m.id !== BASE_ID) continue;
+      pack = { rsvp: st.rsvp || [], guests: st.guests || [], mvp: st.mvp || {} };
+    }
+    writePack(m, pack);
+  }
 
   applyAccounts(st.accounts);
 
@@ -1890,6 +2219,7 @@ $('#tabs').addEventListener('click', function(ev){
 /* ============ render all ============ */
 function render(){
   renderLogin();
+  renderMatchBar();
   renderHero();
   renderRoster();
   renderMe();
@@ -1901,15 +2231,32 @@ function render(){
 $('#mDate').addEventListener('change', function(){
   matchDate = $('#mDate').value || todayStr();
   LS.set(MD, matchDate);
+  var m = curMatch();
+  if (m && m.source !== 'schedule') m.date = matchDate;
   render();
   if (activeTab === 'rank') renderMvp();
-  if (API) sendAction({action:'set_match', date:matchDate, time:matchTime});
+  if (API) sendAction({action:'set_match', matchId:curMatchId, date:matchDate, time:matchTime});
 });
 $('#mTime').addEventListener('change', function(){
   matchTime = $('#mTime').value || '21:30';
   LS.set(MT, matchTime);
-  renderHero();
-  if (API) sendAction({action:'set_match', date:matchDate, time:matchTime});
+  var m = curMatch();
+  if (m && m.source !== 'schedule') m.time = matchTime;
+  render();
+  if (API) sendAction({action:'set_match', matchId:curMatchId, date:matchDate, time:matchTime});
+});
+
+/* 매치 카드 · 새 벙개 */
+$('#matchBar').addEventListener('click', function(ev){
+  var t = ev.target; if (!t || !t.closest) return;
+  if (t.closest('#mAdd')){ openMatchSheet(); return; }
+  var b = t.closest('[data-mid]');
+  if (b) selectMatch(b.getAttribute('data-mid'));
+});
+$('#mmWrap').addEventListener('click', function(ev){
+  var t = ev.target; if (!t || !t.closest) return;
+  if (t.closest('[data-mmclose]')){ closeMatchSheet(); return; }
+  if (t.closest('#mmCreate')) createMatchFromForm();
 });
 
 var kkNagShown = false;
@@ -1929,7 +2276,7 @@ $('#roster').addEventListener('click', function(ev){
   if (act === 'del'){
     if (e.guest){
       LS.del(e.gkey); toast('용병을 삭제했습니다'); if (wasConf) promoteOne(); render();
-      if (API) sendAction({action:'remove_guest', id:String(e.gkey||'').slice(GP.length)});
+      if (API) sendAction({action:'remove_guest', id:String(e.gkey||'').slice(gPrefix().length), matchId:curMatchId});
     }
     return;
   }
@@ -1964,7 +2311,7 @@ function toggleFor(e, act){
   else toast('신청 비움');
   render();
   if (API){
-    sendAction({action:'toggle_rsvp', name:String(e.guest ? '' : e.name), id:String(e.guest ? String(e.gkey||'').slice(GP.length) : ''), st:(next === 'none' ? 'none' : next)});
+    sendAction({action:'toggle_rsvp', name:String(e.guest ? '' : e.name), id:String(e.guest ? String(e.gkey||'').slice(gPrefix().length) : ''), st:(next === 'none' ? 'none' : next), matchId:curMatchId});
   }
 }
 
@@ -1987,11 +2334,11 @@ $('#gAdd').addEventListener('click', function(){
   var s = snapshot();
   var st = s.conf.length >= MAX ? 'wait' : 'in';
   var id = Date.now().toString(36) + Math.random().toString(36).slice(2,5);
-  LS.set(GP+id, JSON.stringify({name:name.slice(0,12), tier:$('#gTier').value, pos:$('#gPos').value, st:st, ts:Date.now()}));
+  LS.set(gPrefix()+id, JSON.stringify({name:name.slice(0,12), tier:$('#gTier').value, pos:$('#gPos').value, st:st, ts:Date.now()}));
   $('#gName').value = '';
   toast(name+' 님을 '+(st==='in'?'참가':'대기')+'로 추가했습니다');
   render();
-  if (API) sendAction({action:'add_guest', name:name.slice(0,12), tier:$('#gTier').value, pos:$('#gPos').value, st:st});
+  if (API) sendAction({action:'add_guest', name:name.slice(0,12), tier:$('#gTier').value, pos:$('#gPos').value, st:st, matchId:curMatchId});
 });
 
 $('#pool').addEventListener('click', function(ev){
@@ -2060,7 +2407,7 @@ $('#mvpBox').addEventListener('click', function(ev){
   if (cancel){ LS.del(mvpPrefix()+vid()); toast('표를 취소했습니다'); }
   else { LS.set(mvpPrefix()+vid(), name); toast(name + ' 님에게 한 표'); }
   renderMvp();
-  if (API) sendAction({action:'vote_mvp', vid:vid(), name:(cancel ? '' : name), date:matchDate});
+  if (API) sendAction({action:'vote_mvp', vid:vid(), name:(cancel ? '' : name), date:matchDate, matchId:curMatchId});
 });
 $('#cmtSave').addEventListener('click', function(){
   var text = ($('#cmtText').value||'').trim();
@@ -2070,7 +2417,7 @@ $('#cmtSave').addEventListener('click', function(){
   $('#cmtText').value = '';
   toast('코멘트를 남겼습니다');
   renderMvp();
-  if (API) sendAction({action:'add_comment', vid:vid(), who:who, text:text.slice(0,80), date:matchDate});
+  if (API) sendAction({action:'add_comment', vid:vid(), who:who, text:text.slice(0,80), date:matchDate, matchId:curMatchId});
 });
 
 $('[data-close]') && document.querySelectorAll('[data-close]').forEach(function(el){
@@ -2111,6 +2458,12 @@ setInterval(function(){ $('#countdown').textContent = countdownText(); }, 30000)
 
 /* boot */
 try{ window.__portal = { kidHash:kidHash, kk:kkGet, redirect:KAKAO_REDIRECT, accounts:function(){ return ACCOUNTS; },
+  matches:function(){ return matches; },
+  cur:function(){ return curMatchId; },
+  curMatch:function(){ return curMatch(); },
+  select:function(id){ selectMatch(id); },
+  createMatch:function(o){ openMatchSheet(); if (o){ if($('#mmTitle')) $('#mmTitle').value = o.title||''; if($('#mmDate')) $('#mmDate').value = o.date||''; if($('#mmTime')) $('#mmTime').value = o.time||'21:30'; if($('#mmKind')) $('#mmKind').value = o.kind||'벙개'; if($('#mmPlace')) $('#mmPlace').value = o.place||''; createMatchFromForm(); } },
+  countFor:function(id){ return countFor(id); },
   groups:function(){
     var s = snapshot(), g = {in:[], wait:[], none:[]};
     s.all.forEach(function(e){

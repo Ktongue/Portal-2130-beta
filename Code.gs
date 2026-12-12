@@ -8,10 +8,18 @@
  * 그 주소를 웹페이지 뒤에 ?api=주소 로 붙이면 실시간 연동됩니다.
  *
  * 읽는 탭 : 명단, 행복롤랭크, 포지션별승률, 일정확인
- * 쓰는 탭 : 베타_설정(날짜/시간), 베타_신청(참가·용병), 베타_MVP(투표·코멘트)
+ * 쓰는 탭 : 베타_설정(날짜/시간), 베타_신청(참가·용병), 베타_MVP(투표·코멘트),
+ *           베타_계정(카카오 연결), 베타_매치(여러 매치/벙개 목록)
  *           - 없으면 첫 실행 때 자동으로 만들어집니다.
+ *
+ * ■ 멀티 매치(2026-12-12)
+ *   - 「베타_매치」 탭에 여러 매치(주말 벙개·점심 오프내전 등)를 쌓고,
+ *     「일정확인」 탭의 예정 행사(예: 12/23 점심 오프 모임)는 자동으로 매치 목록에 섞어 보여 줍니다.
+ *   - 「베타_신청」·「베타_MVP」의 마지막 열 「매치ID」로 매치별 신청·투표를 구분합니다.
+ *     매치ID 가 비어 있는 예전 행은 전부 기본 매치(id=base, 「베타_설정」의 날짜·시간)로 봅니다.
  *************************************************************/
 
+// 2026-12-12 멀티 매치 확장
 var SPREADSHEET_ID = '1uJwxLioswABmEREqkfixQT3uGy7pQ04wFqD8MZfxmjc';
 var TZ = 'Asia/Seoul';
 var MAX_PLAYERS = 10;      // 확정 인원
@@ -26,13 +34,17 @@ var SH = {
   cfg: '베타_설정',
   apply: '베타_신청',
   mvp: '베타_MVP',
-  acct: '베타_계정'
+  acct: '베타_계정',
+  matches: '베타_매치'
 };
 
 var CFG_HEADERS = ['항목', '값'];
-var APPLY_HEADERS = ['ID', '이름', '구분', '티어', '포지션', '상태', '신청시각'];
-var MVP_HEADERS = ['날짜', '종류', '작성자ID', '작성자', '내용', '시각'];
+var APPLY_HEADERS = ['ID', '이름', '구분', '티어', '포지션', '상태', '신청시각', '매치ID'];
+var MVP_HEADERS = ['날짜', '종류', '작성자ID', '작성자', '내용', '시각', '매치ID'];
 var ACCT_HEADERS = ['카카오ID', '카카오닉네임', '회원이름', '소속', '연결시각'];
+var MATCH_HEADERS = ['매치ID', '제목', '유형', '날짜', '시간', '장소메모', '상태', '생성시각'];
+var BASE_MATCH_ID = 'base';                 // 「베타_설정」의 오늘 기본 매치
+var MATCH_KINDS = ['벙개', '오프', '정기'];
 
 /*************************************************************
  * 웹 엔트리 포인트
@@ -79,10 +91,12 @@ function doPost(e) {
   }
 
   try {
+    var createdId = '';
     if (action === 'toggle_rsvp') toggleRsvp(body);
     else if (action === 'add_guest') addGuest(body);
     else if (action === 'remove_guest') removeGuest(body);
     else if (action === 'set_match') setMatch(body);
+    else if (action === 'create_match') createdId = createMatch(body);
     else if (action === 'vote_mvp') voteMvp(body);
     else if (action === 'add_comment') addComment(body);
     else if (action === 'link_kakao') linkKakao(body);
@@ -90,6 +104,7 @@ function doPost(e) {
     else return jsonOut({ ok: false, error: '알 수 없는 action: ' + action });
 
     var st = buildState();
+    if (createdId) st.createdMatchId = createdId;
     writeCache(st);
     return jsonOut(st);
   } catch (err) {
@@ -107,30 +122,67 @@ function buildState() {
   ensureBetaSheets();
   var cfg = readConfig();
   var members = buildMembers();
+  var matches = buildMatches(cfg);
   var apply = readApplyRows();
-  var rs = normalizeRsvp(apply);
-  var rsvp = [];
-  var guests = [];
-  for (var i = 0; i < rs.length; i++) {
-    var r = rs[i];
-    if (r.kind === '용병') {
-      guests.push({ id: r.id, name: r.name, tier: r.tier || '-', pos: r.pos || '전 포지션', st: r.st, ts: r.ts });
-    } else {
-      rsvp.push({ name: r.name, st: r.st, ts: r.ts });
+  var mvpRows = readMvpRows();
+  var byMatch = {};
+  var basePack = null;
+
+  for (var mi = 0; mi < matches.length; mi++) {
+    var m = matches[mi];
+    var rs = normalizeRsvp(apply.filter(function(r) { return sameMatch(r.matchId, m.id); }));
+    var pack = { title: m.title, date: m.date, time: m.time, rsvp: [], guests: [] };
+    var inN = 0, waitN = 0, guestIn = 0;
+    for (var i = 0; i < rs.length; i++) {
+      var r = rs[i];
+      if (r.kind === '용병') {
+        pack.guests.push({ id: r.id, name: r.name, tier: r.tier || '-', pos: r.pos || '전 포지션', st: r.st, ts: r.ts });
+        if (r.st === 'in') { inN++; guestIn++; } else waitN++;
+      } else {
+        pack.rsvp.push({ name: r.name, st: r.st, ts: r.ts });
+        if (r.st === 'in') inN++; else waitN++;
+      }
     }
+    m.cnt = { in: inN, wait: waitN, guests: guestIn };
+    m.mvpCount = 0;
+    byMatch[m.id] = pack;
+    if (m.id === BASE_MATCH_ID) basePack = pack;
   }
+
+  for (var ai = 0; ai < matches.length; ai++) {
+    var mk = byMatch[matches[ai].id];
+    mk.mvp = mvpFor(matches[ai], mvpRows);
+    matches[ai].mvpCount = mk.mvp.votes.length;
+  }
+
+  if (!basePack) basePack = { rsvp: [], guests: [], mvp: { date: cfg.date, votes: [], comments: [] } };
   return {
     ok: true,
     serverTime: nowText(),
-    match: { date: cfg.date, time: cfg.time },
+    match: { date: cfg.date, time: cfg.time, id: BASE_MATCH_ID },
+    matches: matches,
+    defaultMatchId: BASE_MATCH_ID,
     members: members,
-    rsvp: rsvp,
-    guests: guests,
-    mvp: readMvp(cfg.date),
+    rsvp: basePack.rsvp,
+    guests: basePack.guests,
+    mvp: basePack.mvp,
+    byMatch: byMatch,
     accounts: publicAccounts(readAccounts()),
     schedule: readSchedule(),
     maxPlayers: MAX_PLAYERS
   };
+}
+
+/** 매치ID 비교: 빈 값은 기본 매치(base) */
+function sameMatch(rowMatchId, matchId) {
+  var a = str(rowMatchId) || BASE_MATCH_ID;
+  var b = str(matchId) || BASE_MATCH_ID;
+  return a === b;
+}
+
+function safeId(v) {
+  var s = str(v).replace(/[^A-Za-z0-9_-]/g, '').slice(0, 32);
+  return s || BASE_MATCH_ID;
 }
 
 /* ---------- 명단 + 행복롤랭크 + 포지션별승률 → 회원 배열 ---------- */
@@ -255,7 +307,7 @@ function newMember(name) {
 /* ---------- 베타_설정 ---------- */
 
 function readConfig() {
-  var out = { date: todayStr(), time: '21:30' };
+  var out = { date: todayStr(), time: '21:30', title: '', kind: '', place: '' };
   var sh = ensureSheet(SH.cfg, CFG_HEADERS);
   var last = sh.getLastRow();
   if (last >= 2) {
@@ -265,6 +317,9 @@ function readConfig() {
       var v = vals[i][1];
       if (k === '날짜') out.date = dateStr(v) || out.date;
       else if (k === '시간') out.time = timeStr(v) || out.time;
+      else if (k === '제목') out.title = str(v).slice(0, 30);
+      else if (k === '유형') out.kind = str(v);
+      else if (k === '장소') out.place = str(v).slice(0, 40);
     }
   }
   if (last < 2) {
@@ -310,9 +365,11 @@ function setConfig(key, value) {
 
 function readApplyRows() {
   var sh = ensureSheet(SH.apply, APPLY_HEADERS);
+  ensureHeaderCols(sh, APPLY_HEADERS);
   var last = sh.getLastRow();
   if (last < 2) return [];
-  var vals = sh.getRange(2, 1, last - 1, 7).getValues();
+  var nc = Math.min(Math.max(sh.getLastColumn(), 7), APPLY_HEADERS.length);
+  var vals = sh.getRange(2, 1, last - 1, nc).getValues();
   var out = [];
   for (var i = 0; i < vals.length; i++) {
     var row = vals[i];
@@ -327,7 +384,8 @@ function readApplyRows() {
       tier: str(row[3]),
       pos: str(row[4]),
       req: (req === 'in' || req === 'wait') ? req : '',
-      ts: num(row[6]) || 0
+      ts: num(row[6]) || 0,
+      matchId: str(row[7])
     });
   }
   return out;
@@ -353,16 +411,20 @@ function normalizeRsvp(rows) {
   return out;
 }
 
-function findApplyRow(sh, body) {
+function findApplyRow(sh, body, matchId) {
   var id = str(body.id);
   var name = str(body.name);
+  var want = safeId(matchId);
   var last = sh.getLastRow();
   if (last < 2) return -1;
-  var vals = sh.getRange(2, 1, last - 1, 3).getValues();
+  var nc = Math.min(Math.max(sh.getLastColumn(), 3), APPLY_HEADERS.length);
+  var vals = sh.getRange(2, 1, last - 1, nc).getValues();
   for (var i = 0; i < vals.length; i++) {
     var rowId = str(vals[i][0]);
     var rowName = str(vals[i][1]);
     var kind = str(vals[i][2]);
+    var rowMatch = str(vals[i][7]) || BASE_MATCH_ID;
+    if (rowMatch !== want) continue;
     if (id) {
       if (rowId === id) return i + 2;
     } else if (name && rowName === name && kind !== '용병') {
@@ -374,13 +436,15 @@ function findApplyRow(sh, body) {
 
 function toggleRsvp(body) {
   var sh = ensureSheet(SH.apply, APPLY_HEADERS);
+  ensureHeaderCols(sh, APPLY_HEADERS);
+  var matchId = safeId(body.matchId);
   var st = str(body.st).toLowerCase();
   if (st !== 'in' && st !== 'wait' && st !== 'none') throw new Error('상태 값이 올바르지 않습니다: ' + st);
   var name = str(body.name);
   var id = str(body.id);
   if (!name && !id) throw new Error('이름이 없습니다');
 
-  var rowNo = findApplyRow(sh, body);
+  var rowNo = findApplyRow(sh, body, matchId);
   if (st === 'none') {
     if (rowNo > 0) sh.deleteRow(rowNo);
     return;
@@ -391,23 +455,30 @@ function toggleRsvp(body) {
     return;
   }
   if (!name) throw new Error('이름이 없습니다');
+  /* 기본 매치는 예전 형식(매치ID 빈칸)으로, 새 매치만 매치ID를 적습니다 */
   var tier = '', pos = '';
   var apply = readApplyRows();
   for (var i = 0; i < apply.length; i++) {
     if (apply[i].name === name) { tier = apply[i].tier; pos = apply[i].pos; break; }
   }
-  sh.appendRow([id || '', name, '회원', tier, pos, st, now]);
+  var row = [id || '', name, '회원', tier, pos, st, now];
+  if (matchId !== BASE_MATCH_ID) row.push(matchId);
+  sh.appendRow(row);
 }
 
 function addGuest(body) {
   var sh = ensureSheet(SH.apply, APPLY_HEADERS);
+  ensureHeaderCols(sh, APPLY_HEADERS);
+  var matchId = safeId(body.matchId);
   var name = str(body.name).slice(0, 12);
   if (!name) throw new Error('용병 이름이 없습니다');
   var st = str(body.st).toLowerCase() === 'wait' ? 'wait' : 'in';
   var tier = str(body.tier) || '-';
   var pos = str(body.pos) || '전 포지션';
   var id = 'g' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
-  sh.appendRow([id, name, '용병', tier, pos, st, Date.now()]);
+  var row = [id, name, '용병', tier, pos, st, Date.now()];
+  if (matchId !== BASE_MATCH_ID) row.push(matchId);
+  sh.appendRow(row);
 }
 
 function removeGuest(body) {
@@ -502,82 +573,385 @@ function unlinkKakao(body) {
   }
 }
 
-/* ---------- 일정 ---------- */
+/* ---------- 일정 · 매치 ---------- */
 
+/**
+ * 기본 매치(base)의 날짜·시간은 「베타_설정」에, 새로 연 매치는 「베타_매치」 해당 행에 쓴다.
+ * body.matchId 가 없거나 base 면 예전과 똑같이 「베타_설정」을 바꿉니다.
+ */
 function setMatch(body) {
-  var date = str(body.date);
-  var time = str(body.time);
-  if (date && /^\d{4}-\d{2}-\d{2}$/.test(date)) setConfig('날짜', date);
-  if (time && /^\d{1,2}:\d{2}$/.test(time)) setConfig('시간', padTime(time));
+  var id = safeId(body.matchId);
+  var date = dateStr(body.date);
+  var time = timeStr(body.time);
+  var okDate = /^\d{4}-\d{2}-\d{2}$/.test(date);
+  var okTime = /^\d{1,2}:\d{2}$/.test(time);
+  if (id === BASE_MATCH_ID) {
+    if (okDate) setConfig('날짜', date);
+    if (okTime) setConfig('시간', padTime(time));
+    return;
+  }
+  if (!okDate && !okTime) return;
+  var sh = ensureSheet(SH.matches, MATCH_HEADERS);
+  ensureHeaderCols(sh, MATCH_HEADERS);
+  var last = sh.getLastRow();
+  if (last < 2) return;
+  var ids = sh.getRange(2, 1, last - 1, 1).getValues();
+  for (var i = 0; i < ids.length; i++) {
+    if (str(ids[i][0]) !== id) continue;
+    if (okDate) sh.getRange(i + 2, 4).setValue(date);
+    if (okTime) sh.getRange(i + 2, 5).setValue(padTime(time));
+    return;
+  }
 }
 
-/* ---------- 베타_MVP (투표 · 코멘트) ---------- */
+/** 새 매치(벙개·오프내전) 열기 — 누구나 가능 */
+function createMatch(body) {
+  var sh = ensureSheet(SH.matches, MATCH_HEADERS);
+  ensureHeaderCols(sh, MATCH_HEADERS);
+  var title = str(body.title).slice(0, 30);
+  if (!title) throw new Error('매치 제목이 없습니다');
+  var date = dateStr(body.date);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) throw new Error('날짜 형식이 올바르지 않습니다: ' + str(body.date));
+  var time = timeStr(body.time) || '21:30';
+  if (!/^\d{1,2}:\d{2}$/.test(time)) throw new Error('시간 형식이 올바르지 않습니다: ' + str(body.time));
+  var kind = normalizeKind(body.kind || body['유형']);
+  var place = str(body.place).slice(0, 40);
+  var id = 'm' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+  sh.appendRow([id, title, kind, date, padTime(time), place, 'open', Date.now()]);
+  return id;
+}
 
-function readMvp(date) {
-  var sh = ensureSheet(SH.mvp, MVP_HEADERS);
+function readMatchRows() {
+  var sh = ensureSheet(SH.matches, MATCH_HEADERS);
+  ensureHeaderCols(sh, MATCH_HEADERS);
   var last = sh.getLastRow();
-  var out = { date: date, votes: [], comments: [] };
-  if (last < 2) return out;
-  var vals = sh.getRange(2, 1, last - 1, 6).getValues();
+  if (last < 2) return [];
+  var nc = Math.min(Math.max(sh.getLastColumn(), 1), MATCH_HEADERS.length);
+  var vals = sh.getRange(2, 1, last - 1, nc).getValues();
+  var out = [];
   for (var i = 0; i < vals.length; i++) {
-    var row = vals[i];
-    if ((dateStr(row[0]) || '') !== date) continue;
-    var kind = str(row[1]);
-    var vid = str(row[2]);
-    var who = str(row[3]);
-    var content = str(row[4]);
-    var ts = num(row[5]);
-    if (kind === '투표') {
-      out.votes.push({ vid: vid, name: content, ts: ts });
-    } else if (kind === '코멘트') {
-      out.comments.push({ id: vid, who: who, text: content, at: ts });
-    }
+    var r = vals[i] || [];
+    var id = str(r[0]);
+    if (!id) continue;
+    out.push({
+      row: i + 2,
+      id: id,
+      title: str(r[1]).slice(0, 30),
+      kind: normalizeKind(r[2]),
+      date: dateStr(r[3]),
+      time: timeStr(r[4]) || '21:30',
+      place: str(r[5]).slice(0, 40),
+      status: str(r[6]) || 'open',
+      created: num(r[7])
+    });
   }
   return out;
 }
 
-function findMvpRow(sh, date, kind, vid) {
+function normalizeKind(v) {
+  var s = str(v);
+  for (var i = 0; i < MATCH_KINDS.length; i++) {
+    if (s === MATCH_KINDS[i]) return s;
+  }
+  if (s.indexOf('오프') >= 0) return '오프';
+  if (s.indexOf('정기') >= 0) return '정기';
+  return '벙개';
+}
+
+function kindTitle(kind) {
+  if (kind === '오프') return '오프 내전';
+  if (kind === '정기') return '정기 내전';
+  return '벙개';
+}
+
+function baseMatch(cfg) {
+  var date = cfg.date || todayStr();
+  var time = cfg.time || '21:30';
+  var kind = normalizeKind(cfg.kind || (isWeekend(date) ? '벙개' : '정기'));
+  var title = str(cfg.title) || (kind === '벙개' ? '주말 벙개' : kindTitle(kind));
+  return {
+    id: BASE_MATCH_ID, title: title, kind: kind, date: date, time: time,
+    place: str(cfg.place), status: 'open', created: 0,
+    source: 'base', editable: true, isDefault: true
+  };
+}
+
+/** 기본 매치 + 「베타_매치」 + 「일정확인」 행사를 날짜·시간 순으로 합칩니다. */
+function buildMatches(cfg) {
+  var list = [];
+  var seen = {};
+  var base = baseMatch(cfg);
+  list.push(base);
+  seen[base.id] = 1;
+
+  var rows = [];
+  try { rows = readMatchRows(); } catch (err) { rows = []; }
+  for (var i = 0; i < rows.length; i++) {
+    var r = rows[i];
+    if (!r.date || seen[r.id]) continue;
+    if (r.status && str(r.status).toLowerCase() === 'closed') continue;
+    seen[r.id] = 1;
+    list.push({
+      id: r.id, title: r.title || kindTitle(r.kind), kind: r.kind, date: r.date, time: r.time,
+      place: r.place, status: r.status, created: r.created, source: 'match', editable: true
+    });
+  }
+
+  var evs = [];
+  try { evs = readScheduleEvents(); } catch (err2) { evs = []; }
+  for (var j = 0; j < evs.length; j++) {
+    var e = evs[j];
+    if (seen[e.id]) continue;
+    var dup = false;
+    var key = e.date + '|' + norm(e.title);
+    for (var k = 0; k < list.length; k++) {
+      if (list[k].date + '|' + norm(list[k].title) === key) { dup = true; break; }
+    }
+    if (dup) continue;
+    seen[e.id] = 1;
+    list.push({
+      id: e.id, title: e.title, kind: e.kind, date: e.date, time: e.time, place: '',
+      status: 'open', created: 0, source: 'schedule', editable: false
+    });
+  }
+
+  list.sort(function(a, b) {
+    if (a.date !== b.date) return a.date < b.date ? -1 : 1;
+    if (a.time !== b.time) return a.time < b.time ? -1 : 1;
+    if (a.id === BASE_MATCH_ID) return -1;
+    if (b.id === BASE_MATCH_ID) return 1;
+    return 0;
+  });
+  return list;
+}
+
+function matchById(id) {
+  var want = str(id);
+  if (!want || want === BASE_MATCH_ID) return null;
+  var rows = [];
+  try { rows = readMatchRows(); } catch (err) { rows = []; }
+  for (var i = 0; i < rows.length; i++) {
+    if (rows[i].id === want) return rows[i];
+  }
+  var evs = [];
+  try { evs = readScheduleEvents(); } catch (err2) { evs = []; }
+  for (var j = 0; j < evs.length; j++) {
+    if (evs[j].id === want) return evs[j];
+  }
+  return null;
+}
+
+/* ---------- 베타_MVP (투표 · 코멘트) ---------- */
+
+function readMvpRows() {
+  var sh = ensureSheet(SH.mvp, MVP_HEADERS);
+  ensureHeaderCols(sh, MVP_HEADERS);
+  var last = sh.getLastRow();
+  if (last < 2) return [];
+  var nc = Math.min(Math.max(sh.getLastColumn(), 6), MVP_HEADERS.length);
+  var vals = sh.getRange(2, 1, last - 1, nc).getValues();
+  var out = [];
+  for (var i = 0; i < vals.length; i++) {
+    var row = vals[i] || [];
+    out.push({
+      row: i + 2,
+      date: dateStr(row[0]) || '',
+      kind: str(row[1]),
+      vid: str(row[2]),
+      who: str(row[3]),
+      text: str(row[4]),
+      ts: num(row[5]),
+      matchId: str(row[6])
+    });
+  }
+  return out;
+}
+
+/** 매치ID가 비어 있는 예전 행은 기본 매치의 「같은 날짜」 행에만 붙입니다. */
+function mvpBelongs(row, m) {
+  var mid = str(row.matchId);
+  if (mid) return mid === m.id;
+  return m.id === BASE_MATCH_ID && row.date === m.date;
+}
+
+function mvpFor(m, rows) {
+  var out = { date: m.date, matchId: m.id, title: m.title, votes: [], comments: [] };
+  for (var i = 0; i < rows.length; i++) {
+    var r = rows[i];
+    if (!mvpBelongs(r, m)) continue;
+    if (r.kind === '투표' && r.text) out.votes.push({ vid: r.vid, name: r.text, ts: r.ts });
+    else if (r.kind === '코멘트' && r.text) out.comments.push({ id: r.vid, who: r.who, text: r.text, at: r.ts });
+  }
+  return out;
+}
+
+/** 기본 매치의 투표는 예전처럼 날짜로 구분합니다. */
+function dateForMatch(matchId, bodyDate) {
+  if (matchId === BASE_MATCH_ID) return dateStr(bodyDate) || readConfig().date;
+  var m = matchById(matchId);
+  return m && m.date ? m.date : (dateStr(bodyDate) || todayStr());
+}
+
+function findMvpRow(sh, date, kind, vid, matchId) {
+  var want = matchId === BASE_MATCH_ID ? '' : matchId;
   var last = sh.getLastRow();
   if (last < 2) return -1;
-  var vals = sh.getRange(2, 1, last - 1, 3).getValues();
+  var nc = Math.min(Math.max(sh.getLastColumn(), 3), MVP_HEADERS.length);
+  var vals = sh.getRange(2, 1, last - 1, nc).getValues();
   for (var i = 0; i < vals.length; i++) {
-    if ((dateStr(vals[i][0]) || '') === date && str(vals[i][1]) === kind && str(vals[i][2]) === vid) return i + 2;
+    if ((dateStr(vals[i][0]) || '') !== date) continue;
+    if (str(vals[i][1]) !== kind) continue;
+    if (str(vals[i][2]) !== vid) continue;
+    if (str(vals[i][6]) !== want) continue;
+    return i + 2;
   }
   return -1;
 }
 
 function voteMvp(body) {
   var sh = ensureSheet(SH.mvp, MVP_HEADERS);
+  ensureHeaderCols(sh, MVP_HEADERS);
   var vid = str(body.vid);
   if (!vid) throw new Error('투표자 ID가 없습니다');
-  var date = dateStr(body.date) || readConfig().date;
+  var matchId = safeId(body.matchId);
+  var date = dateForMatch(matchId, body.date);
   var name = str(body.name).slice(0, 12);
-  var rowNo = findMvpRow(sh, date, '투표', vid);
+  var rowNo = findMvpRow(sh, date, '투표', vid, matchId);
   if (!name) {
     if (rowNo > 0) sh.deleteRow(rowNo);
     return;
   }
   if (rowNo > 0) sh.getRange(rowNo, 5, 1, 2).setValues([[name, Date.now()]]);
-  else sh.appendRow([date, '투표', vid, '', name, Date.now()]);
+  else sh.appendRow([date, '투표', vid, '', name, Date.now(), matchId === BASE_MATCH_ID ? '' : matchId]);
 }
 
 function addComment(body) {
   var sh = ensureSheet(SH.mvp, MVP_HEADERS);
+  ensureHeaderCols(sh, MVP_HEADERS);
   var vid = str(body.vid);
   if (!vid) throw new Error('작성자 ID가 없습니다');
-  var date = dateStr(body.date) || readConfig().date;
+  var matchId = safeId(body.matchId);
+  var date = dateForMatch(matchId, body.date);
   var text = str(body.text).slice(0, 100);
   var who = str(body.who).slice(0, 10);
-  var rowNo = findMvpRow(sh, date, '코멘트', vid);
+  var rowNo = findMvpRow(sh, date, '코멘트', vid, matchId);
   if (!text) {
     if (rowNo > 0) sh.deleteRow(rowNo);
     return;
   }
   if (rowNo > 0) sh.getRange(rowNo, 4, 1, 3).setValues([[who, text, Date.now()]]);
-  else sh.appendRow([date, '코멘트', vid, who, text, Date.now()]);
+  else sh.appendRow([date, '코멘트', vid, who, text, Date.now(), matchId === BASE_MATCH_ID ? '' : matchId]);
 }
 
-/* ---------- 일정확인 탭(참고용으로 함께 내려줌) ---------- */
+/*************************************************************
+ * 일정확인 탭: 팀 × 날짜 참석 격자
+ *   - 2행이 날짜 머리글('23일(수)'), 그 위 행의 '12월' 칠이 그 달의 첫 열입니다.
+ *   - 칸에 O·on·off·x 처럼 참석 표시가 아닌 글자(예: '점심\n오프\n모임')가 있으면
+ *     그 날짜의 행사로 보고 매치 목록에 올립니다.
+ *************************************************************/
+
+var SCHED_EVENT_RE = /모임|오프|내전|번개|벙개|회식|행사|리그|결승|정기|친선|연합|MT/i;
+var SCHED_SKIP_RE = /^(o|x|p|on|off|on\/off|on\?|off\?|\*|△|○|-|\d+)$/i;
+
+function readScheduleEvents() {
+  var sh = null;
+  try { sh = ss().getSheetByName(SH.sched); } catch (err) { sh = null; }
+  if (!sh) return [];
+  var last = sh.getLastRow();
+  if (last < 2) return [];
+  var nrows = Math.min(last, 60);
+  var ncols = Math.min(sh.getLastColumn(), 60);
+  if (ncols < 3) return [];
+  var vals = sh.getRange(1, 1, nrows, ncols).getValues();
+
+  /* 1) 날짜 머리글 행 찾기 */
+  var hdrRow = -1, best = 0;
+  for (var r = 0; r < Math.min(vals.length, 6); r++) {
+    var line = vals[r] || [], n = 0;
+    for (var c = 0; c < line.length; c++) if (dayOf(line[c])) n++;
+    if (n >= 2 && n > best) { best = n; hdrRow = r; }
+  }
+  if (hdrRow < 0) return [];
+  var hdr = vals[hdrRow] || [];
+
+  /* 2) 머리글 위 행의 'N월' 칸 → 열별 월 */
+  var months = [];
+  for (var mr = 0; mr < hdrRow; mr++) {
+    var mline = vals[mr] || [];
+    for (var mc = 0; mc < mline.length; mc++) {
+      var mm = str(mline[mc]).match(/^(\d{1,2})\s*월$/);
+      if (mm) months.push({ col: mc, month: Number(mm[1]) });
+    }
+  }
+
+  var today = todayStr();
+  var todayYear = Number(today.slice(0, 4));
+  var todayMonth = Number(today.slice(5, 7));
+  var limit = addDays(today, 180);
+  var out = [], seen = {};
+
+  for (var rr = hdrRow + 1; rr < vals.length; rr++) {
+    var row = vals[rr] || [];
+    for (var cc = 0; cc < row.length; cc++) {
+      var raw = str(row[cc]);
+      if (raw.length < 2) continue;
+      if (SCHED_SKIP_RE.test(raw)) continue;
+      if (dayOf(row[cc])) continue;
+      if (!SCHED_EVENT_RE.test(raw)) continue;
+      var day = dayOf(hdr[cc]);
+      if (!day) continue;
+      var mon = monthAt(months, cc) || todayMonth;
+      var year = todayYear;
+      if (mon - todayMonth > 6) year -= 1;
+      else if (todayMonth - mon > 6) year += 1;
+      var ymd = year + '-' + pad2(mon) + '-' + pad2(day);
+      if (ymd < today || ymd > limit) continue;
+      var title = cleanEventTitle(raw);
+      if (!title) continue;
+      var dupKey = ymd + '|' + norm(title);
+      if (seen[dupKey]) continue;
+      seen[dupKey] = 1;
+      var sameDay = 0;
+      for (var q = 0; q < out.length; q++) if (out[q].date === ymd) sameDay++;
+      var kind = /오프/.test(title) ? '오프' : (/번개|벙개/.test(title) ? '벙개' : '정기');
+      var time = '21:30';
+      if (/점심/.test(title)) time = '12:00';
+      else if (/저녁/.test(title)) time = '19:00';
+      else if (/아침/.test(title)) time = '09:00';
+      out.push({
+        id: 'sch-' + ymd.replace(/-/g, '') + (sameDay ? '-' + (sameDay + 1) : ''),
+        date: ymd, title: title, kind: kind, time: time, place: '', status: 'open', created: 0
+      });
+    }
+  }
+  return out;
+}
+
+function cleanEventTitle(v) {
+  return str(v).replace(/\s+/g, ' ').slice(0, 30);
+}
+
+/** '23일(수)' · '23일' · '12/23' → 23 */
+function dayOf(v) {
+  if (v === null || v === undefined || v === '') return 0;
+  if (v instanceof Date) {
+    try { return Number(Utilities.formatDate(v, sheetTimeZone(), 'd')); } catch (err) { return 0; }
+  }
+  var s = str(v);
+  var m = s.match(/^(\d{1,2})\s*일/);
+  if (m) return Number(m[1]);
+  m = s.match(/^(\d{1,2})[\/.]\d{1,2}$/);
+  if (m) return Number(m[1]);
+  return 0;
+}
+
+function monthAt(months, col) {
+  var found = 0, at = -1;
+  for (var i = 0; i < months.length; i++) {
+    if (months[i].col <= col && months[i].col > at) { at = months[i].col; found = months[i].month; }
+  }
+  return found;
+}
 
 function readSchedule() {
   try {
@@ -621,11 +995,27 @@ function ensureSheet(name, headers) {
   return sh;
 }
 
+/** 이미 있던 탭에 새 열(예: 매치ID)이 추가됐을 때 머리글만 빠짐없이 채웁니다. */
+function ensureHeaderCols(sh, headers) {
+  if (!sh || !headers || !headers.length) return;
+  var cur;
+  try { cur = sh.getRange(1, 1, 1, headers.length).getValues()[0]; } catch (err) { return; }
+  for (var i = 0; i < headers.length; i++) {
+    if (str(cur[i])) continue;
+    if (!str(headers[i])) continue;
+    try { sh.getRange(1, i + 1).setValue(headers[i]); } catch (err2) {}
+  }
+}
+
 function ensureBetaSheets() {
   ensureSheet(SH.cfg, CFG_HEADERS);
   ensureSheet(SH.apply, APPLY_HEADERS);
   ensureSheet(SH.mvp, MVP_HEADERS);
   ensureSheet(SH.acct, ACCT_HEADERS);
+  ensureSheet(SH.matches, MATCH_HEADERS);
+  ensureHeaderCols(ensureSheet(SH.apply, APPLY_HEADERS), APPLY_HEADERS);
+  ensureHeaderCols(ensureSheet(SH.mvp, MVP_HEADERS), MVP_HEADERS);
+  ensureHeaderCols(ensureSheet(SH.matches, MATCH_HEADERS), MATCH_HEADERS);
   readConfig();
 }
 
@@ -633,8 +1023,12 @@ function ensureBetaSheets() {
 function setupBetaSheets() {
   ensureBetaSheets();
   var st = buildState();
-  Logger.log('회원 ' + st.members.length + '명 / 일정 ' + st.match.date + ' ' + st.match.time);
-  Logger.log(JSON.stringify(st.mvp));
+  Logger.log('회원 ' + st.members.length + '명 / 매치 ' + st.matches.length + '개');
+  Logger.log('기본 매치 ' + st.match.date + ' ' + st.match.time);
+  for (var i = 0; i < st.matches.length; i++) {
+    var m = st.matches[i];
+    Logger.log(' - ' + m.id + ' | ' + m.title + ' | ' + m.date + ' ' + m.time + ' | ' + m.source + ' | ' + m.cnt.in + '/' + MAX_PLAYERS);
+  }
   return st;
 }
 
@@ -773,6 +1167,21 @@ function padTime(t) {
 
 function todayStr() {
   return Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd');
+}
+
+function addDays(ymd, n) {
+  var p = String(ymd).split('-');
+  var d = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
+  d.setDate(d.getDate() + n);
+  return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+}
+
+function isWeekend(ymd) {
+  var p = String(ymd).split('-');
+  if (p.length < 3) return false;
+  var d = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
+  var w = d.getDay();
+  return w === 0 || w === 6;
 }
 
 function nowText() {
