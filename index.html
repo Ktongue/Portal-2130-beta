@@ -430,9 +430,10 @@ input,select,textarea{font:inherit;color:inherit}
 .closebox{margin-top:10px}
 .closebox:empty{display:none}
 .btn.close5{width:100%;min-height:42px;background:linear-gradient(180deg,rgba(200,155,60,.30),rgba(200,155,60,.13));border-color:var(--line-gold);color:var(--gold-bright)}
-.closednote{display:flex;align-items:center;gap:7px;flex-wrap:wrap;font-size:12px;font-weight:600;line-height:1.45;color:var(--gold-bright);background:rgba(200,155,60,.10);border:1px solid var(--line-gold);border-radius:11px;padding:9px 11px}
-.closednote span{font-weight:500;color:var(--ink-2)}
-.closednote .rbtn{margin-left:auto;font-size:11px;font-weight:600;color:var(--ink-2);background:transparent;border:1px solid var(--line);border-radius:9px;padding:6px 10px;min-height:34px}
+.closednote{font-size:12px;font-weight:600;line-height:1.5;color:var(--gold-bright);background:rgba(200,155,60,.10);border:1px solid var(--line-gold);border-radius:11px;padding:10px 11px}
+.closednote .cnl{display:block}
+.closednote .cnd{display:block;font-weight:500;color:var(--ink-2)}
+.closednote .rbtn{display:block;width:100%;margin-top:7px;font-size:11px;font-weight:600;color:var(--ink-2);background:transparent;border:1px solid var(--line);border-radius:9px;padding:7px 10px;min-height:34px}
 .dot-live.closed{color:var(--gold-bright)}
 .dot-live.closed i{background:var(--gold-bright);box-shadow:none;animation:none}
 
@@ -1112,7 +1113,8 @@ function canCloseNow(m, inN){ return !!m && !isClosedMatch(m) && inN >= MIN_PLAY
 function closeBoxHtml(m, inN){
   if (!m) return '';
   if (isClosedMatch(m)){
-    return '<div class="closednote" id="closedNote">✅ 5인 확정 · 마감<span>추가 신청은 대기로 받습니다</span>'
+    return '<div class="closednote" id="closedNote"><span class="cnl">✅ 5인 확정 · 마감</span>'
+      + '<span class="cnd">추가 신청은 대기로 받습니다</span>'
       + '<button class="rbtn" type="button" data-close5="reopen">마감 취소(재모집)</button></div>';
   }
   if (canCloseNow(m, inN)){
