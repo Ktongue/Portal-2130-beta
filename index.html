@@ -982,6 +982,7 @@ var curMatchId = LS.get(MI) || BASE_ID;
 var MIN_PLAYERS = 5;          /* 5인 확정 · 마감 기준 인원 */
 var CLOSED5 = 'p1130.closed.';  /* 매치별 마감 표시(구형 Code.gs·데모 모드용 브라우저 저장) */
 var stateHasStatus = false;     /* 새 Code.gs 응답에 매치 상태가 실려 오는지 */
+var serverCloseOk = false;      /* close_match 를 서버가 실제로 받아 준 적이 있는지(구형 배포 구분) */
 var baseCutMs = 0;              /* 기본 방이 오늘로 넘어갔을 때, 어제까지 신청을 무시하는 기준 시각 */
 $('#mDate').value = matchDate;
 $('#mTime').value = matchTime;
@@ -1106,7 +1107,8 @@ function prunePastMatches(){
 function closedKey(id){ return CLOSED5 + id; }
 function isClosedMatch(m){
   if (!m) return false;
-  if (stateHasStatus) return m.status === 'closed5';
+  if (m.status === 'closed5') return true;
+  /* 구형 Code.gs·데모 모드: 이 브라우저에 남긴 마감 표시 */
   return LS.get(closedKey(m.id)) === 'closed5';
 }
 function canCloseNow(m, inN){ return !!m && !isClosedMatch(m) && inN >= MIN_PLAYERS && inN < MAX; }
@@ -2523,6 +2525,7 @@ function sendQuiet(payload){
   if (!API) return;
   apiPost(payload).then(function(st){
     if (st && st.ok === true){
+      serverCloseOk = true;
       applyState(st);
       setSyncBadge('live', '시트에 저장됨 · ' + hhmm(new Date()));
     }
@@ -2602,12 +2605,16 @@ function applyState(st){
   prunePastMatches();
   syncMatchGlobals();
 
-  /* 서버가 상태를 실어 보내는 경우 브라우저 마감 표시도 서버 값에 맞춘다 */
+  /* 서버가 closed5 를 알려 주면 그 값을 따르고, 서버가 그 개념을 모르는 구형이면 브라우저 표시를 유지한다 */
   if (stateHasStatus){
     for (var s2 = 0; s2 < matches.length; s2++){
       var sm = matches[s2];
-      if (sm.status === 'closed5') LS.set(closedKey(sm.id), 'closed5');
-      else LS.del(closedKey(sm.id));
+      if (sm.status === 'closed5'){
+        serverCloseOk = true;
+        LS.set(closedKey(sm.id), 'closed5');
+      } else if (serverCloseOk){
+        LS.del(closedKey(sm.id));
+      }
     }
   }
 
