@@ -97,6 +97,9 @@ function doPost(e) {
     else if (action === 'remove_guest') removeGuest(body);
     else if (action === 'set_match') setMatch(body);
     else if (action === 'create_match') createdId = createMatch(body);
+    else if (action === 'close_match') setMatchStatus({ matchId: body.matchId, status: 'closed5' });
+    else if (action === 'reopen_match') setMatchStatus({ matchId: body.matchId, status: 'open' });
+    else if (action === 'set_match_status') setMatchStatus(body);
     else if (action === 'vote_mvp') voteMvp(body);
     else if (action === 'add_comment') addComment(body);
     else if (action === 'link_kakao') linkKakao(body);
@@ -127,10 +130,16 @@ function buildState() {
   var mvpRows = readMvpRows();
   var byMatch = {};
   var basePack = null;
+  var todayCut = todayStartMs();
 
   for (var mi = 0; mi < matches.length; mi++) {
     var m = matches[mi];
-    var rs = normalizeRsvp(apply.filter(function(r) { return sameMatch(r.matchId, m.id); }));
+    var rs = normalizeRsvp(apply.filter(function(r) {
+      if (!sameMatch(r.matchId, m.id)) return false;
+      /* 기본 방은 오늘 0시 이전에 들어온 신청(어제 방)을 오늘 방으로 끌고 오지 않는다 */
+      if (m.id === BASE_MATCH_ID && r.ts && r.ts < todayCut) return false;
+      return true;
+    }), m.status === 'closed5' ? 5 : MAX_PLAYERS);
     var pack = { title: m.title, date: m.date, time: m.time, rsvp: [], guests: [] };
     var inN = 0, waitN = 0, guestIn = 0;
     for (var i = 0; i < rs.length; i++) {
@@ -307,7 +316,7 @@ function newMember(name) {
 /* ---------- 베타_설정 ---------- */
 
 function readConfig() {
-  var out = { date: todayStr(), time: '21:30', title: '', kind: '', place: '' };
+  var out = { date: todayStr(), time: '21:30', title: '', kind: '', place: '', status: '', stale: false };
   var sh = ensureSheet(SH.cfg, CFG_HEADERS);
   var last = sh.getLastRow();
   if (last >= 2) {
@@ -320,13 +329,33 @@ function readConfig() {
       else if (k === '제목') out.title = str(v).slice(0, 30);
       else if (k === '유형') out.kind = str(v);
       else if (k === '장소') out.place = str(v).slice(0, 40);
+      else if (k === '상태') out.status = str(v);
     }
   }
   if (last < 2) {
     sh.getRange(2, 1, 1, 2).setValues([['날짜', out.date]]);
     sh.getRange(3, 1, 1, 2).setValues([['시간', out.time]]);
   }
+  /* 기본 온라인 방 자동 리셋(2026-12-13): 날짜가 지난 방은 오늘 21:30 으로 되돌리고 마감도 풉니다.
+     어제까지의 신청은 buildState 에서 ts 로 걸러 오늘 방에 보이지 않습니다(행은 남겨 둠). */
+  var today = todayStr();
+  if (/^\d{4}-\d{2}-\d{2}$/.test(out.date) && out.date < today) {
+    out.date = today;
+    out.time = '21:30';
+    out.stale = true;
+    out.status = 'open';
+    try {
+      setConfig('날짜', out.date);
+      setConfig('시간', out.time);
+      setConfig('상태', 'open');
+    } catch (err) {}
+  }
   return out;
+}
+
+/** 오늘 0시(서울)의 epoch ms — 기본 방의 「어제까지 신청」을 가르는 기준 (서울은 DST 없음 = +09:00 고정) */
+function todayStartMs() {
+  return new Date(todayStr() + 'T00:00:00+09:00').getTime();
 }
 
 /**
@@ -391,7 +420,8 @@ function readApplyRows() {
   return out;
 }
 
-function normalizeRsvp(rows) {
+function normalizeRsvp(rows, cap) {
+  var maxN = (typeof cap === 'number' && cap > 0) ? cap : MAX_PLAYERS;
   var list = rows.filter(function(r) { return r.req === 'in' || r.req === 'wait'; });
   list.sort(function(a, b) {
     if (a.ts !== b.ts) return a.ts - b.ts;
@@ -402,7 +432,7 @@ function normalizeRsvp(rows) {
   for (var i = 0; i < list.length; i++) {
     var r = list[i];
     var st = 'wait';
-    if (r.req === 'in' && confirmed < MAX_PLAYERS) {
+    if (r.req === 'in' && confirmed < maxN) {
       st = 'in';
       confirmed++;
     }
@@ -443,6 +473,8 @@ function toggleRsvp(body) {
   var name = str(body.name);
   var id = str(body.id);
   if (!name && !id) throw new Error('이름이 없습니다');
+  /* 5인 확정으로 마감된 방은 새 확정(in)을 받지 않고 대기로 세웁니다 */
+  if (st === 'in' && matchStatusById(matchId) === 'closed5') st = 'wait';
 
   var rowNo = findApplyRow(sh, body, matchId);
   if (st === 'none') {
@@ -473,6 +505,8 @@ function addGuest(body) {
   var name = str(body.name).slice(0, 12);
   if (!name) throw new Error('용병 이름이 없습니다');
   var st = str(body.st).toLowerCase() === 'wait' ? 'wait' : 'in';
+  /* 마감된 방에서 용병을 넣으면 대기로 */
+  if (st === 'in' && matchStatusById(matchId) === 'closed5') st = 'wait';
   var tier = str(body.tier) || '-';
   var pos = str(body.pos) || '전 포지션';
   var id = 'g' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
@@ -604,6 +638,41 @@ function setMatch(body) {
   }
 }
 
+/**
+ * 매치 상태 저장 — 'closed5'(5인 확정 마감) / 'open'(다시 모집).
+ * 기본 매치는 「베타_설정」의 「상태」 행, 새 매치는 「베타_매치」의 「상태」 열에 쓴다.
+ */
+function setMatchStatus(body) {
+  var id = safeId(body.matchId);
+  var st = normalizeMatchStatus(body.status);
+  if (id === BASE_MATCH_ID) {
+    setConfig('상태', st);
+    return;
+  }
+  var sh = ensureSheet(SH.matches, MATCH_HEADERS);
+  ensureHeaderCols(sh, MATCH_HEADERS);
+  var last = sh.getLastRow();
+  if (last < 2) return;
+  var ids = sh.getRange(2, 1, last - 1, 1).getValues();
+  for (var i = 0; i < ids.length; i++) {
+    if (str(ids[i][0]) !== id) continue;
+    sh.getRange(i + 2, 7).setValue(st);
+    return;
+  }
+}
+
+/** 매치ID 의 현재 상태 — 토글 시 마감 확인용 */
+function matchStatusById(matchId) {
+  var id = safeId(matchId);
+  if (id === BASE_MATCH_ID) return normalizeMatchStatus(readConfig().status);
+  var rows = [];
+  try { rows = readMatchRows(); } catch (err) { rows = []; }
+  for (var i = 0; i < rows.length; i++) {
+    if (rows[i].id === id) return normalizeMatchStatus(rows[i].status);
+  }
+  return 'open';
+}
+
 /** 새 매치(벙개·오프내전) 열기 — 누구나 가능 */
 function createMatch(body) {
   var sh = ensureSheet(SH.matches, MATCH_HEADERS);
@@ -671,9 +740,15 @@ function baseMatch(cfg) {
   var title = str(cfg.title) || kindTitle(kind);
   return {
     id: BASE_MATCH_ID, title: title, kind: kind, date: date, time: time,
-    place: str(cfg.place), status: 'open', created: 0,
+    place: str(cfg.place), status: normalizeMatchStatus(cfg.status), created: 0,
     source: 'base', editable: true, isDefault: true
   };
+}
+
+/** 매치 상태: 'closed5'(5인 확정 마감) 아니면 'open' */
+function normalizeMatchStatus(v) {
+  var s = str(v).toLowerCase();
+  return s === 'closed5' ? 'closed5' : 'open';
 }
 
 /** 기본 매치 + 「베타_매치」 + 「일정확인」 행사를 날짜·시간 순으로 합칩니다. */
@@ -693,7 +768,7 @@ function buildMatches(cfg) {
     seen[r.id] = 1;
     list.push({
       id: r.id, title: r.title || kindTitle(r.kind), kind: r.kind, date: r.date, time: r.time,
-      place: r.place, status: r.status, created: r.created, source: 'match', editable: true
+      place: r.place, status: normalizeMatchStatus(r.status), created: r.created, source: 'match', editable: true
     });
   }
 

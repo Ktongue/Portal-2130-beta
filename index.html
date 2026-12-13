@@ -281,6 +281,7 @@ input,select,textarea{font:inherit;color:inherit}
 .mcard .mc{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--ink-2);margin-top:2px}
 .mcard .mc b{color:var(--mint);font-weight:700}
 .mcard .msrc{font-style:normal;font-size:8.5px;font-weight:700;letter-spacing:.04em;color:var(--ink-3);border:1px solid var(--line);border-radius:4px;padding:0 3px;background:var(--panel-2);flex:0 0 auto}
+.mcard .msrc.closed{color:var(--gold-bright);border-color:var(--line-gold);background:rgba(200,155,60,.12)}
 .mcard.on{border-color:var(--line-gold);background:linear-gradient(160deg,rgba(200,155,60,.18),rgba(200,155,60,.04) 60%),var(--panel)}
 .mcard.on .mt{color:var(--gold-bright)}
 .mcard.on .md{color:var(--ink-2)}
@@ -424,6 +425,16 @@ input,select,textarea{font:inherit;color:inherit}
 .btn.mint{background:var(--mint-dim);border-color:rgba(10,200,185,.5);color:var(--mint)}
 .btn.ghost{background:transparent}
 .btn svg{width:15px;height:15px}
+
+/* ---------- 5인 확정 마감 ---------- */
+.closebox{margin-top:10px}
+.closebox:empty{display:none}
+.btn.close5{width:100%;min-height:42px;background:linear-gradient(180deg,rgba(200,155,60,.30),rgba(200,155,60,.13));border-color:var(--line-gold);color:var(--gold-bright)}
+.closednote{display:flex;align-items:center;gap:7px;flex-wrap:wrap;font-size:12px;font-weight:600;line-height:1.45;color:var(--gold-bright);background:rgba(200,155,60,.10);border:1px solid var(--line-gold);border-radius:11px;padding:9px 11px}
+.closednote span{font-weight:500;color:var(--ink-2)}
+.closednote .rbtn{margin-left:auto;font-size:11px;font-weight:600;color:var(--ink-2);background:transparent;border:1px solid var(--line);border-radius:9px;padding:6px 10px;min-height:34px}
+.dot-live.closed{color:var(--gold-bright)}
+.dot-live.closed i{background:var(--gold-bright);box-shadow:none;animation:none}
 
 /* ---------- team tab ---------- */
 .bal{display:grid;grid-template-columns:1fr;gap:10px;margin-top:14px}
@@ -737,6 +748,7 @@ details.formula .fx code{font-family:'JetBrains Mono',monospace;color:var(--gold
           <span>참가 <b id="cntIn">0</b> / 10 <span class="clan" id="cntWait"></span></span>
           <span class="clan" id="cntAll"></span>
         </div>
+        <div class="closebox" id="closeBox"></div>
       </div>
     </div>
 
@@ -966,6 +978,10 @@ var matchDate = LS.get(MD) || todayStr();
 var matchTime = LS.get(MT) || '21:30';
 var matches = [];
 var curMatchId = LS.get(MI) || BASE_ID;
+var MIN_PLAYERS = 5;          /* 5인 확정 · 마감 기준 인원 */
+var CLOSED5 = 'p1130.closed.';  /* 매치별 마감 표시(구형 Code.gs·데모 모드용 브라우저 저장) */
+var stateHasStatus = false;     /* 새 Code.gs 응답에 매치 상태가 실려 오는지 */
+var baseCutMs = 0;              /* 기본 방이 오늘로 넘어갔을 때, 어제까지 신청을 무시하는 기준 시각 */
 $('#mDate').value = matchDate;
 $('#mTime').value = matchTime;
 
@@ -989,8 +1005,17 @@ function baseTitleFix(src, title, kind, date){
   return t;
 }
 function baseMatchLocal(){
+  /* 기본 온라인 방은 날짜가 지나면 오늘 21:30 으로 자동 리셋 (데모 모드) */
+  if (String(matchDate) < todayStr()){
+    baseCutMs = todayStartMs();
+    matchDate = todayStr();
+    matchTime = '21:30';
+    LS.set(MD, matchDate);
+    LS.set(MT, matchTime);
+    LS.del(CLOSED5 + BASE_ID);
+  }
   return { id:BASE_ID, title:'온라인', kind:'벙개', date:matchDate, time:matchTime,
-           place:'', source:'base', editable:true };
+           place:'', source:'base', editable:true, status:(LS.get(CLOSED5 + BASE_ID) === 'closed5' ? 'closed5' : 'open') };
 }
 function byWhen(a, b){
   if (a.date !== b.date) return a.date < b.date ? -1 : 1;
@@ -1027,6 +1052,95 @@ function mvpPrefix(){ var m = curMatch() || {id:BASE_ID, date:matchDate}; return
 function cmtPrefix(){ var m = curMatch() || {id:BASE_ID, date:matchDate}; return cmtPrefixFor(m); }
 
 function matchStart(){ return new Date(matchDate+'T'+(matchTime||'21:30')+':00'); }
+
+/* ---------- 지난 벙개 숨김 · 기본 방 자동 리셋 (2026-12-13) ----------
+   - 벙개·시트 일정은 경기 시작(날짜+시간) + 3시간(경기 진행으로 보는 구간)이 지나면 목록에서 숨깁니다.
+   - 기본 온라인 방(id=base)은 날짜가 지나면 오늘 21:30 으로 되돌리고, 어제까지의 신청은 보이지 않게 합니다.
+   - 새 Code.gs 없이(구형 배포·데모)도 화면에서 바로 동작합니다. */
+var MATCH_LIVE_MS = 3 * 3600000;
+function todayStartMs(){
+  var d = new Date();
+  d.setHours(0,0,0,0);
+  return d.getTime();
+}
+function matchStartMs(m){
+  var d = ymdToDate(m && m.date);
+  if (!d) return NaN;
+  var p = String((m && m.time) || '21:30').split(':');
+  d.setHours(Number(p[0]) || 0, Number(p[1]) || 0, 0, 0);
+  return d.getTime();
+}
+/** 경기 시작 +3시간이 지난 벙개·시트 일정인가 (기본 방은 여기서 숨기지 않고 리셋으로 처리) */
+function isPastMatch(m){
+  if (!m || m.id === BASE_ID) return false;
+  if (m.source !== 'match' && m.source !== 'schedule') return false;
+  var t = matchStartMs(m);
+  if (isNaN(t)) return false;
+  return Date.now() > t + MATCH_LIVE_MS;
+}
+/** 지난 매치를 목록에서 덜어내고, 선택 중이던 매치가 사라지면 기본 방(또는 첫 매치)으로 옮긴다 */
+function prunePastMatches(){
+  var before = matches.length, beforeCur = curMatchId;
+  /* 데모에서 연 지난 방은 브라우저 목록에서도 덜어낸다 */
+  var lm = localMatches();
+  if (lm.length){
+    var keep = lm.filter(function(x){ return x && !isPastMatch(normMatch(x)); });
+    if (keep.length !== lm.length) saveLocalMatches(keep);
+  }
+  matches = matches.filter(function(m){ return !isPastMatch(m); });
+  if (!matches.length) matches = [normMatch(baseMatchLocal())];
+  var found = false;
+  for (var i = 0; i < matches.length; i++) if (matches[i].id === curMatchId) found = true;
+  if (!found){
+    var pick = matches[0].id;
+    for (var j = 0; j < matches.length; j++) if (matches[j].id === BASE_ID) pick = BASE_ID;
+    curMatchId = pick;
+    LS.set(MI, curMatchId);
+    syncMatchGlobals();
+  }
+  return before !== matches.length || beforeCur !== curMatchId;
+}
+
+/* ---------- 5인 확정 · 마감 ---------- */
+function closedKey(id){ return CLOSED5 + id; }
+function isClosedMatch(m){
+  if (!m) return false;
+  if (stateHasStatus) return m.status === 'closed5';
+  return LS.get(closedKey(m.id)) === 'closed5';
+}
+function canCloseNow(m, inN){ return !!m && !isClosedMatch(m) && inN >= MIN_PLAYERS && inN < MAX; }
+function closeBoxHtml(m, inN){
+  if (!m) return '';
+  if (isClosedMatch(m)){
+    return '<div class="closednote" id="closedNote">✅ 5인 확정 · 마감<span>추가 신청은 대기로 받습니다</span>'
+      + '<button class="rbtn" type="button" data-close5="reopen">마감 취소(재모집)</button></div>';
+  }
+  if (canCloseNow(m, inN)){
+    return '<button class="btn close5" type="button" id="close5Btn" data-close5="close">5인 확정 · 마감</button>'
+      + '<p class="note" style="margin:7px 2px 0">지금 '+inN+'명으로 마감하고 더 받지 않습니다. 마감해도 이 인원으로 팀짜기·MVP 는 그대로 쓸 수 있어요.</p>';
+  }
+  return '';
+}
+/** 마감/재모집 — 구형 Code.gs 에서도 화면에 바로 적용되도록 조용히 시도한다 */
+function setClosed(flag, quietToast){
+  var m = curMatch();
+  if (!m) return;
+  m.status = flag ? 'closed5' : 'open';
+  if (flag) LS.set(closedKey(m.id), 'closed5');
+  else LS.del(closedKey(m.id));
+  if (!quietToast) toast(flag ? '5인 확정으로 마감했습니다 · 추가 신청은 대기로 받습니다' : '다시 모집합니다 · 참가 신청을 받습니다');
+  render();
+  if (API) sendQuiet({action: flag ? 'close_match' : 'reopen_match', matchId: m.id, status: m.status});
+}
+/** 5인 확정 뒤 인원이 5명 아래로 내려가면 다시 모집으로 되돌린다 */
+function dropCloseIfUnderMin(){
+  var m = curMatch();
+  if (!m || !isClosedMatch(m)) return false;
+  if (snapshot().conf.length >= MIN_PLAYERS) return false;
+  setClosed(false, true);
+  return true;
+}
+
 function countdownText(){
   var t = matchStart().getTime(), now = Date.now(), d = t-now;
   if (isNaN(t)) return '일정을 정해 주세요';
@@ -1052,18 +1166,29 @@ function matchWhenLabel(m){
   var head = d === 0 ? '오늘' : (d === 1 ? '내일' : (d === -1 ? '어제' : fmtShort(m.date)));
   return head + ' ' + (m.time || '21:30');
 }
+/** 저장값 'in|1734000000000' 의 신청시각 */
+function tsOfValue(v){
+  var i = String(v == null ? '' : v).indexOf('|');
+  return i < 0 ? 0 : (Number(String(v).slice(i+1)) || 0);
+}
+/** 기본 방이 오늘로 넘어갔을 때 어제까지의 신청은 오늘 방에서 빼기 */
+function staleForBase(id, ts){
+  return id === BASE_ID && baseCutMs > 0 && ts < baseCutMs;
+}
 /** 매치별 참가 인원(로컬 저장값 기준 — 데모·LIVE 동일) */
 function countFor(id){
   var inN = 0, waitN = 0;
   MEMBERS.forEach(function(m){
     var v = LS.get(rKeyFor(id, m.n));
     if (!v) return;
+    if (staleForBase(id, tsOfValue(v))) return;
     if (v.indexOf('in|') === 0) inN++;
     else if (v.indexOf('wait|') === 0) waitN++;
   });
   LS.keys(gPrefixFor(id)).forEach(function(k){
     try{
       var g = JSON.parse(LS.get(k)||'{}');
+      if (staleForBase(id, Number(g.ts) || 0)) return;
       if (g.st === 'in') inN++;
       else if (g.st === 'wait') waitN++;
     }catch(e){}
@@ -1074,12 +1199,14 @@ function renderMatchBar(){
   var box = $('#matchBar');
   if (!box) return;
   ensureMatches();
+  prunePastMatches();
   // 카드가 2개 이하면 모바일에서 한 줄에 다 들어가도록 폭을 나눠 쓴다(3개 이상이면 기존처럼 가로 스크롤)
   box.classList.toggle('fit', matches.length <= 2);
   var html = matches.map(function(m){
     var c = countFor(m.id);
     var on = m.id === curMatchId;
     var src = m.source === 'schedule' ? '<i class="msrc">시트</i>' : '';
+    if (isClosedMatch(m)) src += '<i class="msrc closed">5인 마감</i>';
     return '<button class="mcard'+(on?' on':'')+'" type="button" data-mid="'+esc(m.id)+'" aria-pressed="'+(on?'true':'false')+'">'
       + '<span class="mrow1"><span class="mk">'+kindEmoji(m.kind)+'</span><span class="mt">'+esc(m.title)+'</span></span>'
       + '<span class="md">'+esc(matchWhenLabel(m))+src+'</span>'
@@ -1146,6 +1273,7 @@ function normMatch(m){
     time:String((m && m.time) || '21:30'),
     place:(m && m.place) || '',
     source:src,
+    status:String((m && m.status) || 'open'),
     editable:(m && m.editable !== undefined) ? !!m.editable : (id === BASE_ID)
   };
 }
@@ -1206,6 +1334,7 @@ function rsvpOf(name){
   var i = v.indexOf('|');
   var st = i<0 ? v : v.slice(0,i);
   var ts = Number(i<0 ? 0 : v.slice(i+1)) || 0;
+  if (staleForBase(curMatchId, ts)) return null;
   return {st:st, ts:ts};
 }
 function guests(){
@@ -1214,6 +1343,7 @@ function guests(){
     try{
       var g = JSON.parse(LS.get(k)||'{}');
       if (!g || !g.name) return null;
+      if (staleForBase(curMatchId, Number(g.ts) || 0)) return null;
       return {key:'g:'+k.slice(cut), gkey:k, name:g.name, riot:'용병', tier:g.tier||'-', pos:g.pos||'전 포지션', team:'용병', m:null, st:g.st||null, ts:g.ts||0, guest:true};
     }catch(e){ return null; }
   }).filter(Boolean);
@@ -1625,7 +1755,11 @@ function renderHero(){
   $('#cntWait').textContent = waitN ? '· 대기 '+waitN+'명' : '';
   $('#cntAll').textContent = '회원 '+MEMBERS.length+'명 · 누적 '+totalGames()+'경기';
   $('#countdown').textContent = countdownText();
-  $('#liveState').textContent = inN>=MAX ? '10명 확정' : (inN>0 ? '모집 중' : '모집 전');
+  var closed = isClosedMatch(m);
+  var live = $('#liveState');
+  live.textContent = closed ? '5인 확정 마감' : (inN>=MAX ? '10명 확정' : (inN>0 ? '모집 중' : '모집 전'));
+  if (live.parentNode && live.parentNode.classList) live.parentNode.classList.toggle('closed', closed);
+  if ($('#closeBox')) $('#closeBox').innerHTML = closeBoxHtml(m, inN);
   if (m && $('#heroKicker')) $('#heroKicker').textContent = kindEmoji(m.kind) + ' ' + m.title;
   var badge = $('#tabBadge');
   if (badge) { badge.textContent = inN; badge.style.display = inN>0 ? 'grid' : 'none'; }
@@ -2382,6 +2516,17 @@ function sendAction(payload, cb){
   });
 }
 
+/** 조용한 저장(마감·재모집) — 구형 Code.gs 가 모르는 action 이어도 화면은 그대로 유지한다 */
+function sendQuiet(payload){
+  if (!API) return;
+  apiPost(payload).then(function(st){
+    if (st && st.ok === true){
+      applyState(st);
+      setSyncBadge('live', '시트에 저장됨 · ' + hhmm(new Date()));
+    }
+  })['catch'](function(){});
+}
+
 /** 매치별 신청·용병·MVP 를 브라우저 저장소에 풀어쓰기 */
 function writePack(m, pack){
   (pack.rsvp || []).forEach(function(r){
@@ -2414,13 +2559,31 @@ function applyState(st){
 
   var mt = st.match || {};
   var list = [];
+  var hasStatus = false;
   if (st.matches && st.matches.length){
     list = st.matches.map(normMatch);
+    /* 새 Code.gs 는 매치마다 status 를 실어 보낸다 → 그때만 서버 상태를 정본으로 본다 */
+    hasStatus = st.matches.every(function(x){ return x && x.status !== undefined; });
   } else {
     /* 구형 Code.gs(아직 재배포 전) → 매치 하나로 fallback */
     list = [normMatch({ id:BASE_ID, date:mt.date || matchDate, time:mt.time || matchTime, source:'base', editable:true })];
   }
+  stateHasStatus = hasStatus;
   if (!API) list = mergeLocalMatches(list);
+
+  /* 기본 온라인 방: 날짜가 지났으면 오늘 21:30 으로 보정(서버가 아직 안 고쳤어도 화면은 바로) */
+  var baseReset = false;
+  for (var b = 0; b < list.length; b++){
+    var bm = list[b];
+    if (bm.id !== BASE_ID) continue;
+    if (String(bm.date) < todayStr()){
+      baseReset = true;
+      bm.date = todayStr();
+      bm.time = '21:30';
+      bm.status = 'open';
+    }
+  }
+  if (baseReset) baseCutMs = todayStartMs();
   matches = list.sort(byWhen);
 
   var ok = false, def = st.defaultMatchId || BASE_ID;
@@ -2433,6 +2596,18 @@ function applyState(st){
     LS.set(MI, curMatchId);
   }
   syncMatchGlobals();
+  /* 지난 벙개(시작 +3시간 경과)는 목록에서 숨기고, 그 방을 보고 있었으면 기본 방으로 */
+  prunePastMatches();
+  syncMatchGlobals();
+
+  /* 서버가 상태를 실어 보내는 경우 브라우저 마감 표시도 서버 값에 맞춘다 */
+  if (stateHasStatus){
+    for (var s2 = 0; s2 < matches.length; s2++){
+      var sm = matches[s2];
+      if (sm.status === 'closed5') LS.set(closedKey(sm.id), 'closed5');
+      else LS.del(closedKey(sm.id));
+    }
+  }
 
   clearDataKeys();
   for (var k = 0; k < matches.length; k++){
@@ -2442,6 +2617,8 @@ function applyState(st){
       if (m.id !== BASE_ID) continue;
       pack = { rsvp: st.rsvp || [], guests: st.guests || [], mvp: st.mvp || {} };
     }
+    /* 어제 기본 방의 신청·MVP 는 오늘 방으로 끌고 오지 않는다 */
+    if (m.id === BASE_ID && baseReset) continue;
     writePack(m, pack);
   }
 
@@ -2537,6 +2714,14 @@ $('#mmWrap').addEventListener('click', function(ev){
   if (t.closest('#mmCreate')) createMatchFromForm();
 });
 
+/* 5인 확정 마감 · 재모집 */
+$('#closeBox').addEventListener('click', function(ev){
+  var t = ev.target; if (!t || !t.closest) return;
+  var b = t.closest('[data-close5]');
+  if (!b) return;
+  setClosed(b.getAttribute('data-close5') === 'close');
+});
+
 var kkNagShown = false;
 $('#roster').addEventListener('click', function(ev){
   var btn = ev.target.closest('button[data-act]');
@@ -2553,7 +2738,10 @@ $('#roster').addEventListener('click', function(ev){
 
   if (act === 'del'){
     if (e.guest){
-      LS.del(e.gkey); toast('용병을 삭제했습니다'); if (wasConf) promoteOne(); render();
+      LS.del(e.gkey); toast('용병을 삭제했습니다');
+      if (wasConf && !isClosedMatch(curMatch())) promoteOne();
+      if (wasConf) dropCloseIfUnderMin();
+      render();
       if (API) sendAction({action:'remove_guest', id:String(e.gkey||'').slice(gPrefix().length), matchId:curMatchId});
     }
     return;
@@ -2577,13 +2765,19 @@ function toggleFor(e, act){
     toast('정원이 찼습니다 · 대기 순서는 그대로 둡니다');
     return;
   }
+  /* 5인 확정으로 마감된 방은 새 확정을 받지 않고 대기로만 */
+  if (next === 'in' && isClosedMatch(curMatch())){
+    next = 'wait';
+    toast('5인 확정으로 마감된 방입니다 · 대기로 받습니다');
+  }
   if (next === 'in' && s.conf.length >= MAX) next = 'wait';
   setStatus(e, next);
   if (wasConf && next !== 'in'){
-    var p = promoteOne();
+    var p = isClosedMatch(curMatch()) ? null : promoteOne();
     if (p) toast(p + ' 님이 대기에서 올라왔습니다');
     else if (next === 'wait') toast(e.name + ' 님을 대기로 옮겼습니다');
     else toast(e.name + ' 님 참가를 취소했습니다');
+    dropCloseIfUnderMin();
   } else if (next === 'in') toast(e.name + ' 님 참가 확정');
   else if (next === 'wait') toast('정원이 차서 ' + e.name + ' 님이 대기입니다');
   else toast('신청 비움');
@@ -2610,7 +2804,7 @@ $('#gAdd').addEventListener('click', function(){
   var name = ($('#gName').value||'').trim();
   if (!name){ toast('용병 이름을 입력해 주세요'); $('#gName').focus(); return; }
   var s = snapshot();
-  var st = s.conf.length >= MAX ? 'wait' : 'in';
+  var st = (s.conf.length >= MAX || isClosedMatch(curMatch())) ? 'wait' : 'in';
   var id = Date.now().toString(36) + Math.random().toString(36).slice(2,5);
   LS.set(gPrefix()+id, JSON.stringify({name:name.slice(0,12), tier:$('#gTier').value, pos:$('#gPos').value, st:st, ts:Date.now()}));
   $('#gName').value = '';
@@ -2731,8 +2925,11 @@ window.addEventListener('storage', function(ev){
 });
 document.addEventListener('visibilitychange', function(){ if (!document.hidden){ render(); if (API) syncNow(true); } });
 
-/* countdown ticker */
-setInterval(function(){ $('#countdown').textContent = countdownText(); }, 30000);
+/* countdown ticker — 지난 벙개 숨김·기본 방 날짜 넘김도 30초마다 따라간다 */
+setInterval(function(){
+  if (prunePastMatches()) render();
+  else $('#countdown').textContent = countdownText();
+}, 30000);
 
 /* boot */
 try{ window.__portal = { kidHash:kidHash, kk:kkGet, redirect:KAKAO_REDIRECT, accounts:function(){ return ACCOUNTS; },
@@ -2742,6 +2939,10 @@ try{ window.__portal = { kidHash:kidHash, kk:kkGet, redirect:KAKAO_REDIRECT, acc
   select:function(id){ selectMatch(id); },
   createMatch:function(o){ openMatchSheet(); if (o){ if($('#mmTitle')) $('#mmTitle').value = o.title||''; if($('#mmDate')) $('#mmDate').value = o.date||''; if($('#mmTime')) $('#mmTime').value = o.time||'21:30'; if($('#mmKind')) $('#mmKind').value = o.kind||'벙개'; if($('#mmPlace')) $('#mmPlace').value = o.place||''; createMatchFromForm(); } },
   countFor:function(id){ return countFor(id); },
+  /* 5인 확정 마감 상태·마감 가능 여부 */
+  closed:function(){ return isClosedMatch(curMatch()); },
+  canClose:function(){ return canCloseNow(curMatch(), snapshot().conf.length); },
+  matchStatus:function(id){ for (var i=0;i<matches.length;i++) if (matches[i].id === id) return matches[i].status; return ''; },
   /* 팀짜기 검사용: 이름 목록(또는 현재 선택)으로 조합을 계산해 돌려준다 */
   splits:function(names){
     var list;
