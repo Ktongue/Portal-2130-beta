@@ -1031,7 +1031,8 @@ function curMatch(){
   return matches[0] || null;
 }
 function ensureMatches(){
-  if (!matches.length) matches = mergeLocalMatches([baseMatchLocal()]);
+  /* 데모에서 연 매치는 저장소에서 되살리지만, 시트 연동 중에는 서버 목록만 쓴다(이전 데모 잔재가 섞이지 않게) */
+  if (!matches.length) matches = API ? [normMatch(baseMatchLocal())] : mergeLocalMatches([baseMatchLocal()]);
   var found = false;
   for (var i = 0; i < matches.length; i++) if (matches[i].id === curMatchId) found = true;
   if (!found) curMatchId = matches[0].id;
