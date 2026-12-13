@@ -1146,6 +1146,10 @@ function dropCloseIfUnderMin(){
   return true;
 }
 
+/* 시작 시각이 지난 방이 실제로 경기로 성사됐는가 — 확정 5명 이상이거나 5인 확정 마감일 때만 */
+function matchHappened(m, inN){
+  return !!m && (inN >= MIN_PLAYERS || isClosedMatch(m));
+}
 function countdownText(){
   var t = matchStart().getTime(), now = Date.now(), d = t-now;
   if (isNaN(t)) return '일정을 정해 주세요';
@@ -1155,7 +1159,14 @@ function countdownText(){
     if (h > 0) return h+'시간 '+m+'분 뒤 시작';
     return m+'분 뒤 시작';
   }
-  if (d > -3*3600000) return '지금 경기 중';
+  /* 시작 시각이 지났다 — 인원이 모자라 성사되지 않은 날에는 '지금 경기 중'을 띄우지 않는다(2026-12-13) */
+  var m = curMatch();
+  var inN = snapshot().conf.length;
+  if (d > -3*3600000){
+    if (matchHappened(m, inN)) return '지금 경기 중';
+    if (inN > 0) return '인원 미달 · 모집 종료';
+    return (m && m.source === 'base') ? '오늘 내전 없음 · 내일 '+(matchTime||'21:30')+' 예정' : '모집 없이 종료';
+  }
   return '지난 일정 · 다음 일정을 잡아 주세요';
 }
 
