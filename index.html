@@ -248,6 +248,7 @@ input,select,textarea{font:inherit;color:inherit}
 .dt.date{flex:1.15}
 .dt.time{flex:.85}
 .countdown{margin-top:10px;font-size:13px;color:var(--gold-bright);font-weight:600;display:flex;align-items:center;gap:7px}
+.countdown[hidden]{display:none}
 .countdown::before{content:'';width:14px;height:1px;background:var(--gold);opacity:.7}
 .slots{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;margin-top:12px}
 .slots i{
@@ -1159,15 +1160,19 @@ function countdownText(){
     if (h > 0) return h+'시간 '+m+'분 뒤 시작';
     return m+'분 뒤 시작';
   }
-  /* 시작 시각이 지났다 — 인원이 모자라 성사되지 않은 날에는 '지금 경기 중'을 띄우지 않는다(2026-12-13) */
+  /* 시작 시각이 지났다 — 인원이 모자라 성사되지 않은 날에는 아무 문구도 띄우지 않는다(2026-12-13) */
   var m = curMatch();
   var inN = snapshot().conf.length;
-  if (d > -3*3600000){
-    if (matchHappened(m, inN)) return '지금 경기 중';
-    if (inN > 0) return '인원 미달 · 모집 종료';
-    return (m && m.source === 'base') ? '오늘 내전 없음 · 내일 '+(matchTime||'21:30')+' 예정' : '모집 없이 종료';
-  }
-  return '지난 일정 · 다음 일정을 잡아 주세요';
+  var happened = matchHappened(m, inN);
+  if (d > -3*3600000) return happened ? '지금 경기 중' : '';
+  return happened ? '지난 일정 · 다음 일정을 잡아 주세요' : '';
+}
+/** 카운트다운 영역에 문구를 반영 — 보여 줄 문구가 없으면 요소째 숨긴다(빈 줄·금색 선이 남지 않게) */
+function paintCountdown(){
+  var el = $('#countdown');
+  var txt = countdownText();
+  el.textContent = txt;
+  el.hidden = !txt;
 }
 
 /* ---------- 매치 카드 ---------- */
@@ -1770,7 +1775,7 @@ function renderHero(){
   $('#cntIn').textContent = inN;
   $('#cntWait').textContent = waitN ? '· 대기 '+waitN+'명' : '';
   $('#cntAll').textContent = '회원 '+MEMBERS.length+'명 · 누적 '+totalGames()+'경기';
-  $('#countdown').textContent = countdownText();
+  paintCountdown();
   var closed = isClosedMatch(m);
   var live = $('#liveState');
   live.textContent = closed ? '5인 확정 마감' : (inN>=MAX ? '10명 확정' : (inN>0 ? '모집 중' : '모집 전'));
@@ -2949,7 +2954,7 @@ document.addEventListener('visibilitychange', function(){ if (!document.hidden){
 /* countdown ticker — 지난 벙개 숨김·기본 방 날짜 넘김도 30초마다 따라간다 */
 setInterval(function(){
   if (prunePastMatches()) render();
-  else $('#countdown').textContent = countdownText();
+  else paintCountdown();
 }, 30000);
 
 /* boot */
