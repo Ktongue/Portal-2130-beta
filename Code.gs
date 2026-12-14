@@ -7,10 +7,19 @@
  * https://script.google.com/macros/s/..../exec 주소가 나옵니다.
  * 그 주소를 웹페이지 뒤에 ?api=주소 로 붙이면 실시간 연동됩니다.
  *
- * 읽는 탭 : 명단, 행복롤랭크, 포지션별승률, 일정확인
+ * 읽는 탭 : 명단, 행복롤랭크, 포지션별승률, 일정확인, 점심식사주문(메뉴판)
  * 쓰는 탭 : 베타_설정(날짜/시간), 베타_신청(참가·용병), 베타_MVP(투표·코멘트),
- *           베타_계정(카카오 연결), 베타_매치(여러 매치/벙개 목록)
+ *           베타_계정(카카오 연결), 베타_매치(여러 매치/벙개 목록), 베타_식사주문(점심 메뉴 주문)
  *           - 없으면 첫 실행 때 자동으로 만들어집니다.
+ *
+ * ■ 점심 식사 주문(2026-12-14)
+ *   - 「점심식사주문」 탭 왼쪽 메뉴판(분류 | 메뉴명 | 가격)을 그대로 읽어 state.meal.menu 로 내려 줍니다.
+ *     병합셀로 비어 있는 분류 칸은 직전 분류를 이어받습니다.
+ *   - 주문은 「베타_식사주문」(매치ID | 이름 | 메뉴명 | 수량 | 단가 | 금액 | 수정시각 | 분류)에 쌓습니다.
+ *     단가는 메뉴판 가격을 정본으로 씁니다(브라우저가 보낸 가격은 무시).
+ *   - 팀당 예산 한도는 매치별로 저장합니다(베타_매치 「예산한도」 열, 기본 70,000원).
+ *     마감 시각도 매치별(「식사마감」 열)로 저장하며 기본 11:35 입니다.
+ *   - 화면은 오프라인 매치 중 11:00~13:00 에 시작하는 매치에서만 이 기능을 엽니다(프론트 판단).
  *
  * ■ 멀티 매치(2026-12-12)
  *   - 「베타_매치」 탭에 여러 매치(온라인·점심 오프내전 등)를 쌓고,
@@ -35,16 +44,26 @@ var SH = {
   apply: '베타_신청',
   mvp: '베타_MVP',
   acct: '베타_계정',
-  matches: '베타_매치'
+  matches: '베타_매치',
+  meal: '점심식사주문',
+  orders: '베타_식사주문'
 };
 
 var CFG_HEADERS = ['항목', '값'];
 var APPLY_HEADERS = ['ID', '이름', '구분', '티어', '포지션', '상태', '신청시각', '매치ID'];
 var MVP_HEADERS = ['날짜', '종류', '작성자ID', '작성자', '내용', '시각', '매치ID'];
 var ACCT_HEADERS = ['카카오ID', '카카오닉네임', '회원이름', '소속', '연결시각'];
-var MATCH_HEADERS = ['매치ID', '제목', '유형', '날짜', '시간', '장소메모', '상태', '생성시각'];
+var MATCH_HEADERS = ['매치ID', '제목', '유형', '날짜', '시간', '장소메모', '상태', '생성시각', '예산한도', '식사마감'];
 var BASE_MATCH_ID = 'base';                 // 「베타_설정」의 오늘 기본 매치
 var MATCH_KINDS = ['벙개', '오프', '정기'];
+
+/* 점심 식사 주문 */
+var MEAL_HEADERS = ['매치ID', '이름', '메뉴명', '수량', '단가', '금액', '수정시각', '분류'];
+var MEAL_BUDGET_DEFAULT = 70000;            // 팀당 예산 한도 기본값(원)
+var MEAL_DEADLINE_DEFAULT = '11:35';        // 주문 마감 기본 시각(모임 당일)
+var MEAL_FROM_MIN = 11 * 60;                // 식사 주문을 여는 시작 시각(11:00)
+var MEAL_TO_MIN = 13 * 60;                  // 식사 주문을 여는 마지막 시작 시각(13:00)
+var MEAL_MAX_QTY = 30;                      // 한 메뉴 최대 수량
 
 /*************************************************************
  * 웹 엔트리 포인트
@@ -104,6 +123,10 @@ function doPost(e) {
     else if (action === 'add_comment') addComment(body);
     else if (action === 'link_kakao') linkKakao(body);
     else if (action === 'unlink_kakao') unlinkKakao(body);
+    else if (action === 'save_meal_order') saveMealOrder(body);
+    else if (action === 'delete_meal_order') deleteMealOrder(body);
+    else if (action === 'set_match_budget') setMealSetting(body, 'budget');
+    else if (action === 'set_meal_deadline') setMealSetting(body, 'deadline');
     else return jsonOut({ ok: false, error: '알 수 없는 action: ' + action });
 
     var st = buildState();
@@ -128,6 +151,32 @@ function buildState() {
   var matches = buildMatches(cfg);
   var apply = readApplyRows();
   var mvpRows = readMvpRows();
+  var mealBoard = readMealBoard();
+  var mealOrders = readMealOrders();
+  var mealBudget = cfg.budgetLimit > 0 ? Math.round(cfg.budgetLimit)
+                  : (mealBoard.budget > 0 ? Math.round(mealBoard.budget) : MEAL_BUDGET_DEFAULT);
+  var mealDeadline = /^\d{1,2}:\d{2}$/.test(str(cfg.mealDeadline)) ? padTime(str(cfg.mealDeadline)) : MEAL_DEADLINE_DEFAULT;
+
+  /* 매치별 예산 한도·식사 마감·노출 여부 */
+  for (var mq = 0; mq < matches.length; mq++) {
+    var mm0 = matches[mq];
+    var ov = (cfg.ov && cfg.ov[mm0.id]) || {};
+    if (!(mm0.budgetLimit > 0)) mm0.budgetLimit = num(ov['예산한도']) > 0 ? Math.round(num(ov['예산한도'])) : mealBudget;
+    if (!mm0.mealDeadline) mm0.mealDeadline = str(ov['식사마감']) ? padTime(str(ov['식사마감'])) : mealDeadline;
+    mm0.mealOn = mealOn(mm0);
+  }
+
+  /* 매치별 주문 묶음 — 지금 목록에 있는 매치만 싣습니다(응답·캐시 크기 유지) */
+  var mealByMatch = {};
+  for (var mo = 0; mo < matches.length; mo++) mealByMatch[matches[mo].id] = [];
+  for (var oi = 0; oi < mealOrders.length; oi++) {
+    var od = mealOrders[oi];
+    if (!mealByMatch[od.matchId]) continue;
+    mealByMatch[od.matchId].push({
+      name: od.name, menu: od.menu, cat: od.cat, qty: od.qty,
+      price: od.price, amount: od.amount, ts: od.ts
+    });
+  }
   var byMatch = {};
   var basePack = null;
   var todayCut = todayStartMs();
@@ -178,7 +227,18 @@ function buildState() {
     byMatch: byMatch,
     accounts: publicAccounts(readAccounts()),
     schedule: readSchedule(),
-    maxPlayers: MAX_PLAYERS
+    maxPlayers: MAX_PLAYERS,
+    meal: {
+      title: mealBoard.title,
+      note: mealBoard.note,
+      menu: mealBoard.menu,
+      teams: mealBoard.teams,
+      teamSize: mealBoard.teamSize || 5,
+      budgetDefault: mealBudget,
+      deadlineDefault: mealDeadline,
+      byMatch: mealByMatch,
+      sheet: SH.orders
+    }
   };
 }
 
@@ -316,7 +376,8 @@ function newMember(name) {
 /* ---------- 베타_설정 ---------- */
 
 function readConfig() {
-  var out = { date: todayStr(), time: '21:30', title: '', kind: '', place: '', status: '', stale: false };
+  var out = { date: todayStr(), time: '21:30', title: '', kind: '', place: '', status: '', stale: false,
+              budgetLimit: 0, mealDeadline: '', ov: {} };
   var sh = ensureSheet(SH.cfg, CFG_HEADERS);
   var last = sh.getLastRow();
   if (last >= 2) {
@@ -324,12 +385,23 @@ function readConfig() {
     for (var i = 0; i < vals.length; i++) {
       var k = str(vals[i][0]);
       var v = vals[i][1];
+      if (!k) continue;
+      /* 매치별 설정: 「예산한도@매치ID」·「식사마감@매치ID」 — 시트 일정처럼 매치 행이 없는 경우에도 저장 */
+      var at = k.indexOf('@');
+      if (at > 0) {
+        var mid = safeId(k.slice(at + 1));
+        if (!out.ov[mid]) out.ov[mid] = {};
+        out.ov[mid][k.slice(0, at)] = v;
+        continue;
+      }
       if (k === '날짜') out.date = dateStr(v) || out.date;
       else if (k === '시간') out.time = timeStr(v) || out.time;
       else if (k === '제목') out.title = str(v).slice(0, 30);
       else if (k === '유형') out.kind = str(v);
       else if (k === '장소') out.place = str(v).slice(0, 40);
       else if (k === '상태') out.status = str(v);
+      else if (k === '예산한도' || k === '식사예산') out.budgetLimit = num(v);
+      else if (k === '식사마감' || k === '식사마감시간') out.mealDeadline = timeStr(v);
     }
   }
   if (last < 2) {
@@ -711,7 +783,9 @@ function readMatchRows() {
       time: timeStr(r[4]) || '21:30',
       place: str(r[5]).slice(0, 40),
       status: str(r[6]) || 'open',
-      created: num(r[7])
+      created: num(r[7]),
+      budgetLimit: Math.round(num(r[8])),
+      mealDeadline: timeStr(r[9])
     });
   }
   return out;
@@ -741,7 +815,9 @@ function baseMatch(cfg) {
   return {
     id: BASE_MATCH_ID, title: title, kind: kind, date: date, time: time,
     place: str(cfg.place), status: normalizeMatchStatus(cfg.status), created: 0,
-    source: 'base', editable: true, isDefault: true
+    source: 'base', editable: true, isDefault: true,
+    budgetLimit: num(cfg.budgetLimit) > 0 ? Math.round(num(cfg.budgetLimit)) : 0,
+    mealDeadline: str(cfg.mealDeadline) ? padTime(str(cfg.mealDeadline)) : ''
   };
 }
 
@@ -768,7 +844,9 @@ function buildMatches(cfg) {
     seen[r.id] = 1;
     list.push({
       id: r.id, title: r.title || kindTitle(r.kind), kind: r.kind, date: r.date, time: r.time,
-      place: r.place, status: normalizeMatchStatus(r.status), created: r.created, source: 'match', editable: true
+      place: r.place, status: normalizeMatchStatus(r.status), created: r.created, source: 'match', editable: true,
+      budgetLimit: r.budgetLimit > 0 ? Math.round(r.budgetLimit) : 0,
+      mealDeadline: r.mealDeadline || ''
     });
   }
 
@@ -786,7 +864,8 @@ function buildMatches(cfg) {
     seen[e.id] = 1;
     list.push({
       id: e.id, title: e.title, kind: e.kind, date: e.date, time: e.time, place: '',
-      status: 'open', created: 0, source: 'schedule', editable: false
+      status: 'open', created: 0, source: 'schedule', editable: false,
+      budgetLimit: 0, mealDeadline: ''
     });
   }
 
@@ -916,6 +995,248 @@ function addComment(body) {
   }
   if (rowNo > 0) sh.getRange(rowNo, 4, 1, 3).setValues([[who, text, Date.now()]]);
   else sh.appendRow([date, '코멘트', vid, who, text, Date.now(), matchId === BASE_MATCH_ID ? '' : matchId]);
+}
+
+/*************************************************************
+ * 점심 식사 주문 — 메뉴판 읽기 + 주문 저장(베타_식사주문)
+ *
+ * 「점심식사주문」 탭 구조(예: 2026-12-23 점심모임)
+ *   1~4행 : 제목·안내문 (팀당 7만원 한도 / 모임 당일 오전 11:35 까지..)
+ *   6행   : 팀 이름 (A팀 · B팀 — 병합셀)
+ *   7행   : 분류 | 메뉴명 | 가격 | 개수소계 | 금액소계 | 이름들 …  ← 팀마다 같은 머리글이 반복
+ *   8행~   : 메뉴 (분류 칸은 병합셀로 비어 있고, 직전 분류를 이어받음)
+ *************************************************************/
+
+/** 오프라인 매치 중 11:00~13:00 에 시작하는 매치만 식사 주문 대상 */
+function mealOn(m) {
+  if (!m || str(m.kind) !== '오프') return false;
+  var p = String(m.time || '').split(':');
+  var mins = Number(p[0]) * 60 + Number(p[1] || 0);
+  if (!isFinite(mins) || p.length < 2) return false;
+  return mins >= MEAL_FROM_MIN && mins <= MEAL_TO_MIN;
+}
+
+/** 메뉴판·팀 구획 읽기 — 탭이 없거나 형식이 다르면 빈 배열로 조용히 돌아간다 */
+function readMealBoard() {
+  var out = { title: '점심 식사 주문', note: '', budget: 0, menu: [], teams: [], teamSize: 0 };
+  var sh = null;
+  try { sh = ss().getSheetByName(SH.meal); } catch (err) { sh = null; }
+  if (!sh) return out;
+  var last = sh.getLastRow();
+  if (last < 2) return out;
+  var nrows = Math.min(last, 400);
+  var ncols = Math.min(Math.max(sh.getLastColumn(), 3), 24);
+  var vals = sh.getRange(1, 1, nrows, ncols).getValues();
+  if (!vals || !vals.length) return out;
+
+  /* 1) 머리글 행 — '메뉴명' 이 있는 첫 행 */
+  var hr = -1;
+  for (var r = 0; r < Math.min(vals.length, 30) && hr < 0; r++) {
+    var row = vals[r] || [];
+    for (var c = 1; c < row.length; c++) {
+      if (norm(row[c]) === '메뉴명') { hr = r; break; }
+    }
+  }
+  if (hr < 0) return out;
+  var head = vals[hr] || [];
+
+  /* 2) 제목·안내문 (머리글 위 A열) → 제목 / 팀당 예산 */
+  var lines = [];
+  for (var t = 0; t < hr; t++) {
+    var s = str((vals[t] || [])[0]);
+    if (s) lines.push(s);
+  }
+  if (lines.length) out.title = lines[0].slice(0, 40);
+  out.note = lines.slice(1).join(' · ').slice(0, 120);
+  for (var b = 0; b < lines.length; b++) {
+    var bm = lines[b].match(/팀당\s*([\d,]+)\s*(만)?\s*원/);
+    if (!bm) continue;
+    var bv = num(bm[1]);
+    if (bm[2]) bv = bv * 10000;
+    if (bv > 0) { out.budget = Math.round(bv); break; }
+  }
+
+  /* 3) 팀 구획 — 머리글 행의 '분류' 칸 수가 팀 수, 팀 이름은 위 행의 '…팀' 칸 */
+  var blocks = [];
+  for (var bc = 0; bc < head.length; bc++) if (norm(head[bc]) === '분류') blocks.push(bc);
+  var labels = [];
+  for (var lr = 0; lr < hr; lr++) {
+    var lrow = vals[lr] || [];
+    for (var lc = 0; lc < lrow.length; lc++) {
+      var lab = str(lrow[lc]);
+      if (lab && /팀$/.test(lab) && lab.length <= 12) labels.push({ col: lc, name: lab });
+    }
+  }
+  for (var bi = 0; bi < blocks.length; bi++) {
+    var start = blocks[bi];
+    var end = (bi + 1 < blocks.length) ? blocks[bi + 1] : head.length;
+    var bestCol = -1, tname = '';
+    for (var li = 0; li < labels.length; li++) {
+      if (labels[li].col <= start && labels[li].col > bestCol) { bestCol = labels[li].col; tname = labels[li].name; }
+    }
+    if (!tname) tname = '팀 ' + (bi + 1);
+    var members = [];
+    for (var mc = start + 5; mc < end; mc++) {
+      var nm0 = str(head[mc]);
+      if (!nm0 || /소계|가격|메뉴명|분류/.test(nm0)) continue;
+      members.push({ n: nm0.replace(/\*+/g, '').trim().slice(0, 20), lead: nm0.charAt(nm0.length - 1) === '*' });
+    }
+    out.teams.push({ name: tname.slice(0, 10), members: members });
+    if (members.length > out.teamSize) out.teamSize = members.length;
+  }
+
+  /* 4) 메뉴 — 첫 번째(왼쪽) 팀 메뉴판만 읽는다. 빈 분류 칸은 직전 분류를 이어받음 */
+  var base = blocks.length ? blocks[0] : 0;
+  var cat = '';
+  for (var r2 = hr + 1; r2 < vals.length; r2++) {
+    var rw = vals[r2] || [];
+    var c0 = str(rw[base]);
+    if (c0) cat = c0.slice(0, 20);
+    var name = str(rw[base + 1]);
+    var price = num(rw[base + 2]);
+    if (!name || !(price > 0)) continue;
+    if (/^(합계|총계|소계)/.test(name)) continue;
+    out.menu.push({ cat: cat || '메뉴', name: name.slice(0, 40), price: Math.round(price) });
+  }
+  if (!out.teamSize) out.teamSize = 5;
+  return out;
+}
+
+/** 주문 행 읽기 */
+function readMealOrders() {
+  var sh = ensureSheet(SH.orders, MEAL_HEADERS);
+  ensureHeaderCols(sh, MEAL_HEADERS);
+  var last = sh.getLastRow();
+  if (last < 2) return [];
+  var vals = sh.getRange(2, 1, last - 1, MEAL_HEADERS.length).getValues();
+  var out = [];
+  for (var i = 0; i < vals.length; i++) {
+    var r = vals[i] || [];
+    var name = str(r[1]);
+    var menu = str(r[2]);
+    var qty = Math.round(num(r[3]));
+    if (!name || !menu || !(qty > 0)) continue;
+    var price = Math.round(num(r[4]));
+    var amount = Math.round(num(r[5])) || price * qty;
+    out.push({
+      row: i + 2,
+      matchId: str(r[0]) || BASE_MATCH_ID,
+      name: name, menu: menu, qty: qty, price: price, amount: amount,
+      ts: num(r[6]), cat: str(r[7])
+    });
+  }
+  return out;
+}
+
+function findMealRow(sh, matchId, name, menu) {
+  var want = safeId(matchId);
+  var last = sh.getLastRow();
+  if (last < 2) return -1;
+  var vals = sh.getRange(2, 1, last - 1, 3).getValues();
+  for (var i = 0; i < vals.length; i++) {
+    var mid = str(vals[i][0]) || BASE_MATCH_ID;
+    if (mid !== want) continue;
+    if (str(vals[i][1]) !== name) continue;
+    if (str(vals[i][2]) !== menu) continue;
+    return i + 2;
+  }
+  return -1;
+}
+
+/** 메뉴판에서 가격 찾기 — 단가의 정본 */
+function mealMenuHit(menuName, cat) {
+  var board = readMealBoard();
+  var menu = str(menuName);
+  var wantCat = str(cat);
+  for (var i = 0; i < board.menu.length; i++) {
+    var it = board.menu[i];
+    if (it.name !== menu) continue;
+    if (wantCat && it.cat !== wantCat) continue;
+    return it;
+  }
+  return null;
+}
+
+/** 주문 저장 — 같은 사람·같은 메뉴는 한 행을 갱신, 수량 0 이면 삭제 */
+function saveMealOrder(body) {
+  var matchId = safeId(body.matchId);
+  var name = str(body.name).slice(0, 20);
+  if (!name) throw new Error('이름이 없습니다');
+  var menu = str(body.menu);
+  if (!menu) throw new Error('메뉴가 없습니다');
+  var hit = mealMenuHit(menu, body.cat);
+  if (!hit) throw new Error('메뉴판에 없는 메뉴입니다: ' + menu);
+  var qty = Math.floor(num(body.qty));
+  if (!isFinite(qty) || qty < 0) qty = 0;
+  if (qty > MEAL_MAX_QTY) qty = MEAL_MAX_QTY;
+
+  var sh = ensureSheet(SH.orders, MEAL_HEADERS);
+  ensureHeaderCols(sh, MEAL_HEADERS);
+  var rowNo = findMealRow(sh, matchId, name, hit.name);
+  if (qty === 0) {
+    if (rowNo > 0) sh.deleteRow(rowNo);
+    return;
+  }
+  var amount = hit.price * qty;
+  if (rowNo > 0) {
+    sh.getRange(rowNo, 4, 1, 5).setValues([[qty, hit.price, amount, Date.now(), hit.cat]]);
+    return;
+  }
+  sh.appendRow([matchId === BASE_MATCH_ID ? '' : matchId, name, hit.name, qty, hit.price, amount, Date.now(), hit.cat]);
+}
+
+/** 주문 삭제 — 메뉴를 비우면 그 사람의 주문을 모두 지웁니다 */
+function deleteMealOrder(body) {
+  var matchId = safeId(body.matchId);
+  var name = str(body.name).slice(0, 20);
+  if (!name) throw new Error('이름이 없습니다');
+  var menu = str(body.menu);
+  var sh = ensureSheet(SH.orders, MEAL_HEADERS);
+  var last = sh.getLastRow();
+  if (last < 2) return;
+  var vals = sh.getRange(2, 1, last - 1, 3).getValues();
+  for (var i = vals.length - 1; i >= 0; i--) {
+    var mid = str(vals[i][0]) || BASE_MATCH_ID;
+    if (mid !== matchId) continue;
+    if (str(vals[i][1]) !== name) continue;
+    if (menu && str(vals[i][2]) !== menu) continue;
+    sh.deleteRow(i + 2);
+  }
+}
+
+/** 예산 한도·마감 시각 저장 — 매치 행이 있으면 그 행에, 없으면 「베타_설정」에 매치ID 로 */
+function setMealSetting(body, kind) {
+  var id = safeId(body.matchId);
+  var key = kind === 'deadline' ? '식사마감' : '예산한도';
+  var value;
+  if (kind === 'deadline') {
+    var t = timeStr(body.deadline);
+    if (!/^\d{1,2}:\d{2}$/.test(t)) throw new Error('마감 시각 형식이 올바르지 않습니다: ' + str(body.deadline));
+    value = padTime(t);
+  } else {
+    var v = Math.round(num(body.budgetLimit));
+    if (!isFinite(v) || v < 0) throw new Error('예산은 0원 이상의 숫자로 넣어 주세요');
+    if (v > 5000000) v = 5000000;
+    value = v;
+  }
+
+  if (id === BASE_MATCH_ID) {
+    setConfig(key, value);
+    return;
+  }
+  var sh = ensureSheet(SH.matches, MATCH_HEADERS);
+  ensureHeaderCols(sh, MATCH_HEADERS);
+  var last = sh.getLastRow();
+  if (last >= 2) {
+    var ids = sh.getRange(2, 1, last - 1, 1).getValues();
+    for (var i = 0; i < ids.length; i++) {
+      if (str(ids[i][0]) !== id) continue;
+      sh.getRange(i + 2, kind === 'deadline' ? 10 : 9).setValue(value);
+      return;
+    }
+  }
+  /* 「일정확인」에서 온 매치처럼 행이 없으면 「베타_설정」에 매치ID 키로 저장 */
+  setConfig(key + '@' + id, value);
 }
 
 /*************************************************************
@@ -1088,9 +1409,11 @@ function ensureBetaSheets() {
   ensureSheet(SH.mvp, MVP_HEADERS);
   ensureSheet(SH.acct, ACCT_HEADERS);
   ensureSheet(SH.matches, MATCH_HEADERS);
+  ensureSheet(SH.orders, MEAL_HEADERS);
   ensureHeaderCols(ensureSheet(SH.apply, APPLY_HEADERS), APPLY_HEADERS);
   ensureHeaderCols(ensureSheet(SH.mvp, MVP_HEADERS), MVP_HEADERS);
   ensureHeaderCols(ensureSheet(SH.matches, MATCH_HEADERS), MATCH_HEADERS);
+  ensureHeaderCols(ensureSheet(SH.orders, MEAL_HEADERS), MEAL_HEADERS);
   readConfig();
 }
 

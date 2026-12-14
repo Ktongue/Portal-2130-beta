@@ -638,6 +638,61 @@ details.formula .fx code{font-family:'JetBrains Mono',monospace;color:var(--gold
 #kkWho:empty{display:none}
 #kkWho{margin-bottom:2px}
 
+/* ---------- 점심 식사 주문 ---------- */
+.meal[hidden]{display:none}
+.meal{margin-top:10px;overflow:hidden}
+.meal-in{padding:12px 13px;display:flex;flex-direction:column;gap:9px}
+.meal-top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.meal-eyebrow{font-size:13.5px;font-weight:800;letter-spacing:-.01em}
+.meal-dl{font-size:10.5px;font-weight:700;color:var(--gold-bright);border:1px solid var(--line-gold);background:rgba(200,155,60,.12);border-radius:6px;padding:2px 6px;font-family:'JetBrains Mono',monospace}
+.meal-dl.late{color:var(--red);border-color:rgba(232,81,106,.45);background:rgba(232,81,106,.12)}
+.meal-warn{margin:0;font-size:11px;color:var(--ink-2);line-height:1.5}
+.meal-warn b{color:var(--gold-bright)}
+.meal-bars{display:flex;flex-direction:column;gap:5px}
+.meal-bar{display:grid;grid-template-columns:46px 1fr auto;align-items:center;gap:7px;font-size:10.5px;color:var(--ink-2)}
+.mbtrack{height:7px;border-radius:4px;background:var(--panel-3);overflow:hidden}
+.mbtrack i{display:block;height:100%;background:linear-gradient(90deg,var(--mint),var(--gold));border-radius:4px}
+.meal-bar.over .mbtrack i{background:linear-gradient(90deg,var(--amber),var(--red))}
+.meal-bar b{font-size:10.5px;font-weight:700;color:var(--ink);font-family:'JetBrains Mono',monospace}
+.meal-sumline{font-size:10.5px;color:var(--ink-3);line-height:1.5}
+.meal-who{display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--ink-2);border-top:1px solid var(--line-soft);padding-top:8px;flex-wrap:wrap}
+.meal-who b{color:var(--ink)}
+.meal-who select{background:var(--panel-2);border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:5px 7px;font-size:12px;max-width:62%;min-height:32px}
+.meal-menu{display:flex;flex-direction:column;gap:9px;max-height:320px;overflow:auto;-webkit-overflow-scrolling:touch}
+.mcat{display:flex;flex-direction:column;gap:2px}
+.mcat-h{font-size:10px;font-weight:800;letter-spacing:.06em;color:var(--ink-3);padding:2px 1px 3px}
+.mitem{display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:7px;padding:5px 7px;border-radius:8px;background:var(--panel-2);border:1px solid transparent;min-height:36px}
+.mitem.on{border-color:var(--line-gold);background:rgba(200,155,60,.1)}
+.mname{font-size:12px;color:var(--ink);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mprice{font-size:10.5px;color:var(--ink-3);font-family:'JetBrains Mono',monospace}
+.mctl{display:flex;align-items:center;gap:5px}
+.mctl b{font-size:11.5px;min-width:12px;text-align:center;color:var(--gold-bright);font-family:'JetBrains Mono',monospace}
+.mbtn{width:27px;height:27px;border-radius:7px;border:1px solid var(--line);background:var(--panel-3);color:var(--ink);font-size:14px;line-height:1;display:grid;place-items:center}
+.mbtn.add{border-color:var(--line-gold);color:var(--gold-bright)}
+.meal-mine{display:flex;flex-direction:column;gap:6px;border-top:1px solid var(--line-soft);padding-top:8px}
+.meal-mine .mrow2{display:flex;gap:5px;flex-wrap:wrap;align-items:center}
+.mtag{display:inline-flex;align-items:center;gap:4px;font-size:10.5px;color:var(--ink);background:var(--panel-3);border:1px solid var(--line);border-radius:6px;padding:2px 5px}
+.mtag button{color:var(--ink-3);font-size:11px;padding:0 1px}
+.meal-mytotal{font-size:11.5px;color:var(--ink-2)}
+.meal-mytotal b{color:var(--gold-bright);font-family:'JetBrains Mono',monospace}
+.meal-agg,.meal-set{border-top:1px solid var(--line-soft);padding-top:8px}
+.meal-agg summary,.meal-set summary{font-size:11.5px;color:var(--ink-3);cursor:pointer;list-style:none}
+.meal-agg summary::-webkit-details-marker,.meal-set summary::-webkit-details-marker{display:none}
+.meal-agg summary::before,.meal-set summary::before{content:'▸ ';color:var(--ink-3)}
+.meal-agg[open] summary::before,.meal-set[open] summary::before{content:'▾ '}
+.meal-aggbody{max-height:250px;overflow:auto;margin-top:7px}
+.aggrow{display:grid;grid-template-columns:1fr 28px 62px;gap:6px;font-size:11px;color:var(--ink-2);padding:4px 1px;border-bottom:1px solid var(--line-soft)}
+.aggrow .an{color:var(--ink);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.aggrow .aq{text-align:right;font-family:'JetBrains Mono',monospace}
+.aggrow .aa{text-align:right;font-family:'JetBrains Mono',monospace;color:var(--ink)}
+.aggrow .aw{grid-column:1/-1;font-size:10px;color:var(--ink-3);margin-top:-2px}
+.meal-agg .btn{margin-top:8px;width:100%;justify-content:center;min-height:38px}
+.meal-setbody{display:flex;flex-direction:column;gap:7px;margin-top:8px}
+.meal-setbody label{display:flex;align-items:center;gap:7px;font-size:11.5px;color:var(--ink-2);justify-content:space-between}
+.meal-setbody input{width:48%;background:var(--panel-2);border:1px solid var(--line);border-radius:8px;color:var(--ink);padding:6px 8px;font-size:12px;min-height:36px;font-family:'JetBrains Mono',monospace}
+.meal-setbody .btn{min-height:38px;justify-content:center;font-size:12px}
+.meal-note{font-size:10px;color:var(--ink-3);line-height:1.45;margin:0}
+
 /* ---------- tabbar ---------- */
 .tabbar{
   position:fixed;left:0;right:0;bottom:0;z-index:30;
@@ -759,6 +814,11 @@ details.formula .fx code{font-family:'JetBrains Mono',monospace;color:var(--gold
       <button class="kk" id="kkHintBtn" type="button"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3C6.5 3 2 6.6 2 11c0 2.5 1.4 4.7 3.7 6.1-.1.9-.6 2-1.6 2.9 1.7-.1 3.3-.7 4.5-1.6.8.2 1.6.3 2.4.3 5.5 0 10-3.6 10-8S17.5 3 12 3Z"/></svg>로그인</button>
     </div>
     <div id="meCard" hidden></div>
+
+    <!-- ============ 점심 식사 주문 (오프 11:00~13:00 매치에서만) ============ -->
+    <section class="card meal" id="mealBox" hidden>
+      <div class="meal-in" id="mealBody"></div>
+    </section>
 
     <div class="sect-head">
       <h2>명단 · 참가 신청</h2>
@@ -1036,7 +1096,8 @@ function ensureMatches(){
   if (!matches.length) matches = API ? [normMatch(baseMatchLocal())] : mergeLocalMatches([baseMatchLocal()]);
   var found = false;
   for (var i = 0; i < matches.length; i++) if (matches[i].id === curMatchId) found = true;
-  if (!found) curMatchId = matches[0].id;
+  /* LIVE 는 첫 state 응답 전까지 고른 방을 그대로 둔다(새로고침해도 마지막 매치 유지) */
+  if (!found && (!API || stateLoaded)) curMatchId = matches[0].id;
   return curMatch();
 }
 function syncMatchGlobals(){
@@ -1095,7 +1156,8 @@ function prunePastMatches(){
   if (!matches.length) matches = [normMatch(baseMatchLocal())];
   var found = false;
   for (var i = 0; i < matches.length; i++) if (matches[i].id === curMatchId) found = true;
-  if (!found){
+  /* LIVE 는 첫 state 응답 전까지 골라 둔 방을 옮기지 않는다(새로고침해도 마지막 매치 유지) */
+  if (!found && !(API && !stateLoaded)){
     var pick = matches[0].id;
     for (var j = 0; j < matches.length; j++) if (matches[j].id === BASE_ID) pick = BASE_ID;
     curMatchId = pick;
@@ -1225,7 +1287,8 @@ function renderMatchBar(){
   box.classList.toggle('fit', matches.length <= 2);
   var html = matches.map(function(m){
     var c = countFor(m.id);
-    var on = m.id === curMatchId;
+    var cur = curMatch();
+    var on = !!cur && m.id === cur.id;
     var src = m.source === 'schedule' ? '<i class="msrc">시트</i>' : '';
     if (isClosedMatch(m)) src += '<i class="msrc closed">5인 마감</i>';
     return '<button class="mcard'+(on?' on':'')+'" type="button" data-mid="'+esc(m.id)+'" aria-pressed="'+(on?'true':'false')+'">'
@@ -1295,7 +1358,10 @@ function normMatch(m){
     place:(m && m.place) || '',
     source:src,
     status:String((m && m.status) || 'open'),
-    editable:(m && m.editable !== undefined) ? !!m.editable : (id === BASE_ID)
+    editable:(m && m.editable !== undefined) ? !!m.editable : (id === BASE_ID),
+    /* 점심 식사 주문 — 예산 한도·마감 시각은 매치마다 다름 */
+    budgetLimit:Number((m && m.budgetLimit) || 0) || 0,
+    mealDeadline:String((m && m.mealDeadline) || '')
   };
 }
 function mergeLocalMatches(list){
@@ -2165,6 +2231,491 @@ function renderMvp(){
   if (me && me.member && !$('#cmtWho').value) $('#cmtWho').value = me.member;
 }
 
+/* ============ 점심 식사 주문 (2026-12-14) ============
+   - 오프라인 매치 중 11:00~13:00 에 시작하는 매치에서만 로비 아래에 열립니다.
+   - 메뉴·팀·예산은 서버 state.meal(시트 「점심식사주문」)이 정본이고, 구형 Code.gs·데모 모드에서는
+     아래 내장 메뉴판 + 브라우저 저장소로 같은 화면을 유지합니다(graceful fallback).
+   - 주문은 매치·이름별로 브라우저에 풀어 두고(p1130.meal.o.<매치ID>.<이름>), 서버 저장은
+     save_meal_order / delete_meal_order 로 보냅니다. */
+var MEAL_BUDGET_DEFAULT = 70000;          /* 팀당 예산 기본값(원) */
+var MEAL_DEADLINE_DEFAULT = '11:35';      /* 모임 당일 주문 마감 기본 시각 */
+var MEAL_WHO_KEY = 'p1130.meal.who';
+var MEAL_ORDER_P = 'p1130.meal.o.';       /* p1130.meal.o.<매치ID>.<이름> = [{m,c,q,p,t}] */
+var MEAL_BUDGET_P = 'p1130.meal.b.';      /* 데모·구형 서버에서 매치별 예산 */
+var MEAL_DEADLINE_P = 'p1130.meal.d.';    /* 데모·구형 서버에서 매치별 마감 시각 */
+
+/* 시트 「점심식사주문」 왼쪽 메뉴판 사본 — 서버가 메뉴를 못 주는 경우(데모·구형 배포)에도 화면이 살아 있게 */
+var DEMO_MEAL_MENU = [
+["농심시그니처","해장신토구리",6500],
+["농심시그니처","라우동",8000],
+["농심시그니처","김통깨라밥",6500],
+["식사","감자탕볶음밥(후라이)",8000],
+["식사","간장계란밥",5000],
+["식사","계란곱배기 중화볶음밥",7000],
+["식사","지코바 치밥",11000],
+["식사","낙지볶음밥(후라이)",8000],
+["식사","대패삼겹살볶음밥(후라이)",9000],
+["식사","소시지잠발라야볶음밥(후라이)",8000],
+["식사","우삼겹깍두기볶음밥(후라이)",8000],
+["식사","햄곱배기 김치볶음밥(후라이)",8000],
+["식사","동경식 카레덮밥",8000],
+["식사","동경식 돈까스 카레덮밥",10000],
+["식사","동경식 치즈돈까스 카레덮밥",9500],
+["식사","동경식 소세지 카레덮밥",9500],
+["식사","제육덮밥(후라이)",9000],
+["식사","대패김치덮밥(후라이)",9000],
+["식사","매콥쭈꾸미삼겹살덮밥(후라이)",9000],
+["식사","소불고기덮밥(후라이)",9000],
+["식사","쏘야덮밥(후라이)",9000],
+["식사","안동찜닭덮밥(후라이)",9000],
+["식사","춘천닭갈비덮밥(후라이)",9000],
+["식사","참치김치덮밥(후라이)",9000],
+["식사","직화간장불고기덮밥(후라이)",9000],
+["식사","직화고추장불고기(후라이)",9000],
+["식사","양념갈비덮밥(후라이)",9000],
+["식사","매운양념갈비(후라이)",9000],
+["식사","돈삼겹김치쌈밥(후라이)",9500],
+["식사","우삼겹김치덮밥(후라이)",9500],
+["식사","돈삼겹김치찌개+공깃밥",9500],
+["식사","참치김찌찌개+공깃밥",9000],
+["식사","우삼겹김치만두정식",9000],
+["식사","부대만두정식",9000],
+["식사","중화짜장밥(후라이)",8500],
+["식사","돈까스 마요덮밥",9000],
+["식사","돈까스 명란 마요덮밥",9000],
+["식사","떡갈비 마요덮밥",8000],
+["식사","치즈돈까스 마요덮밥",9500],
+["식사","바삭스팸 마요덮밥",8000],
+["식사","치킨 마요덮밥",8500],
+["까페","Ice 아메리카노 - 24oz",4500],
+["까페","Ice 아메리카노 (디카페인)- 24oz",5000],
+["까페","Ice 다방커피 - 24oz",4500],
+["까페","Ice 카페라떼 - 24oz",5000],
+["까페","Ice 바닐라라떼 - 24oz",5000],
+["까페","딸기 라떼 24oz",5500],
+["까페","망고 라떼 24oz",5500],
+["까페","Ice 초코 라떼 24oz",5000],
+["까페","Ice 녹차 라떼 24oz",5000],
+["까페","Ice 복숭아 아이스티 24oz",4500],
+["까페","Ice 블루베리 아이스티 24oz",5000],
+["까페","식혜",3500],
+["까페","초코 슬러시",5000],
+["까페","청포도 슬러시",5000],
+["까페","콜라 24oz",3000],
+["까페","제로 콜라 24oz",3000],
+["까페","스프라이트 24oz",3000],
+["까페","얼박사 24oz",5000],
+["까페","레몬에이드 24oz",5500],
+["사이드","순살치킨 - 후라이드",6000],
+["사이드","순살치킨 - 뿌링클",6000],
+["사이드","슈프림 순살치킨",6000],
+["사이드","문어소떡",5500],
+["사이드","감자튀김 (뿌링클)",5500],
+["사이드","감자튀김 (체다치즈갈릭)",5500],
+["사이드","고기만두",4000],
+["사이드","갈비만두",4000],
+["사이드","김치만두",4000],
+["사이드","순대강정",5000],
+["사이드","피카츄(닭강정)",3500],
+["사이드","모짜치즈볼(뿌링클)",5000],
+["사이드","타코야끼",6000],
+["사이드","치즈봉카츠",7000],
+["사이드","회오리감자",4000],
+["사이드","와플",4000],
+["사이드","초코와플",4500],
+["사이드","핫도그",5000],
+["사이드","핫도그 (어메리칸칠리)",5000]
+];
+var DEMO_MEAL_TEAMS = [
+  { name:'A팀', members:[{n:'조민구',lead:false},{n:'최창림',lead:true},{n:'서승연',lead:false},{n:'위주연',lead:false},{n:'배준혁',lead:false}] },
+  { name:'B팀', members:[{n:'김미래',lead:false},{n:'이동훈',lead:false},{n:'이희찬',lead:true},{n:'손누리',lead:false},{n:'고은산',lead:false}] }
+];
+var MEAL = {
+  menu: DEMO_MEAL_MENU,
+  teams: DEMO_MEAL_TEAMS,
+  teamSize: 5,
+  budgetDefault: MEAL_BUDGET_DEFAULT,
+  deadlineDefault: MEAL_DEADLINE_DEFAULT,
+  server: false
+};
+
+function won(n){ return String(Math.round(Number(n)||0)).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+/** '11:35' → '오전 11:35' */
+function mealClock(hhmm){
+  var p = String(hhmm || MEAL_DEADLINE_DEFAULT).split(':');
+  var h = Number(p[0]) || 0, mi = p[1] || '00';
+  return (h < 12 ? '오전' : '오후') + ' ' + (h % 12 || 12) + ':' + mi;
+}
+/** 오프라인 매치 중 11:00~13:00 에 시작하는 매치에서만 식사 주문 */
+function mealOn(m){
+  if (!m || m.kind !== '오프') return false;
+  var p = String(m.time || '').split(':');
+  if (p.length < 2) return false;
+  var mins = (Number(p[0]) || 0) * 60 + (Number(p[1]) || 0);
+  return mins >= 11 * 60 && mins <= 13 * 60;
+}
+function mealMenu(){
+  return (MEAL.menu || []).map(function(it){
+    return Array.isArray(it)
+      ? { cat:String(it[0] || '메뉴'), name:String(it[1] || ''), price:Number(it[2]) || 0 }
+      : { cat:String(it.cat || '메뉴'), name:String(it.name || ''), price:Number(it.price) || 0 };
+  }).filter(function(it){ return it.name && it.price > 0; });
+}
+function mealTeams(){
+  var src = (MEAL.teams && MEAL.teams.length) ? MEAL.teams : DEMO_MEAL_TEAMS;
+  return src.map(function(t){
+    return {
+      name:String(t.name || '팀'),
+      members:(t.members || []).map(function(mm){
+        return typeof mm === 'string' ? {n:mm, lead:false} : {n:String(mm.n || ''), lead:!!mm.lead};
+      }).filter(function(mm){ return mm.n; })
+    };
+  });
+}
+function mealBudget(m){
+  if (m && Number(m.budgetLimit) > 0) return Number(m.budgetLimit);
+  var v = Number(LS.get(MEAL_BUDGET_P + (m ? m.id : '')));
+  if (v > 0) return v;
+  return MEAL.budgetDefault || MEAL_BUDGET_DEFAULT;
+}
+function mealDeadline(m){
+  if (m && m.mealDeadline) return String(m.mealDeadline);
+  var v = LS.get(MEAL_DEADLINE_P + (m ? m.id : ''));
+  if (v) return String(v);
+  return MEAL.deadlineDefault || MEAL_DEADLINE_DEFAULT;
+}
+function mealDeadlineAt(m){
+  var d = ymdToDate(m && m.date);
+  if (!d) return null;
+  var p = String(mealDeadline(m)).split(':');
+  d.setHours(Number(p[0]) || 0, Number(p[1]) || 0, 0, 0);
+  return d;
+}
+/** 마감 배지·카운트다운 */
+function mealDeadlineLabel(m){
+  var dl = mealDeadlineAt(m);
+  var hhmm = mealDeadline(m);
+  if (!dl) return { text:'마감 ' + mealClock(hhmm), late:false };
+  var diff = dl.getTime() - Date.now();
+  if (diff <= 0) return { text:'⛔ 주문 마감 · ' + mealClock(hhmm) + ' 지남', late:true, gone:true };
+  var h = Math.floor(diff / 3600000), mi = Math.floor((diff % 3600000) / 60000);
+  var left = h > 0 ? h + '시간 ' + mi + '분' : mi + '분';
+  if (diff > 86400000) left = 'D-' + Math.ceil(diff / 86400000);
+  return { text:'⏰ ' + mealClock(hhmm) + ' 마감 · ' + left + ' 남음', late:false, left:diff };
+}
+function mealWho(){
+  var me = kkMyName();
+  if (me) return me;
+  return String(LS.get(MEAL_WHO_KEY) || '');
+}
+function mealCandidates(){
+  var s = snapshot();
+  var names = s.conf.concat(s.wait).map(function(e){ return e.name; });
+  if (!names.length) names = MEMBERS.map(function(mm){ return mm.n; });
+  return names;
+}
+/* ---------- 주문 저장소 (브라우저) ---------- */
+function mealOrderKey(mid, name){ return MEAL_ORDER_P + mid + '.' + name; }
+function mealOrdersOf(name, mid){
+  var arr = [];
+  try{ arr = JSON.parse(LS.get(mealOrderKey(mid, name)) || '[]'); }catch(e){ arr = []; }
+  return (arr || []).map(function(it){
+    return { name:name, menu:String(it.m || ''), cat:String(it.c || ''), qty:Number(it.q) || 0, price:Number(it.p) || 0, ts:Number(it.t) || 0 };
+  }).filter(function(o){ return o.menu && o.qty > 0; });
+}
+function mealOrdersFor(mid){
+  var pre = MEAL_ORDER_P + mid + '.';
+  var out = [];
+  LS.keys(pre).forEach(function(k){
+    var who = k.slice(pre.length);
+    if (!who) return;
+    mealOrdersOf(who, mid).forEach(function(o){ out.push(o); });
+  });
+  out.sort(function(a, b){
+    if ((a.ts || 0) !== (b.ts || 0)) return (a.ts || 0) - (b.ts || 0);
+    return a.name < b.name ? -1 : 1;
+  });
+  return out;
+}
+function mealStore(who, item, qty){
+  var mid = curMatchId;
+  var out = mealOrdersOf(who, mid).filter(function(o){ return o.menu !== item.name; }).map(function(o){
+    return { m:o.menu, c:o.cat, q:o.qty, p:o.price, t:o.ts };   /* 저장 형식으로 되돌려 둔다 */
+  });
+  if (qty > 0) out.push({ m:item.name, c:item.cat, q:qty, p:item.price, t:Date.now() });
+  var k = mealOrderKey(mid, who);
+  if (!out.length) LS.del(k);
+  else LS.set(k, JSON.stringify(out));
+}
+function mealTotalOf(name, mid){
+  var t = 0;
+  mealOrdersOf(name, mid).forEach(function(o){ t += o.price * o.qty; });
+  return t;
+}
+/** 서버 저장 — 새 Code.gs 가 배포되기 전(구형)에는 조용히 보냅니다 */
+function mealSend(payload){
+  if (!API) return;
+  if (MEAL.server) sendAction(payload);
+  else sendQuiet(payload);
+}
+function mealStep(menuName, cat, delta){
+  var m = curMatch();
+  if (!m) return;
+  var who = mealWho();
+  if (!who){ toast('먼저 주문자 이름을 골라 주세요'); return; }
+  var item = null;
+  mealMenu().forEach(function(it){ if (!item && it.name === menuName && (!cat || it.cat === cat)) item = it; });
+  if (!item) return;
+  var cur = 0;
+  mealOrdersOf(who, m.id).forEach(function(o){ if (o.menu === item.name) cur = o.qty; });
+  var qty = Math.max(0, Math.min(30, cur + delta));
+  if (qty === cur) return;
+  mealStore(who, item, qty);
+  mealSend({ action:'save_meal_order', matchId:m.id, name:who, menu:item.name, cat:item.cat, qty:qty });
+  renderMeal();
+  toast(qty ? who + ' · ' + item.name + ' ×' + qty : item.name + ' 주문을 뺐습니다');
+}
+function mealSaveSettings(){
+  var m = curMatch();
+  if (!m) return;
+  var b = Math.round(Number(($('#mealBudget') || {}).value));
+  if (!(b >= 0) || !isFinite(b)) b = mealBudget(m);
+  var d = String(($('#mealDeadline') || {}).value || '');
+  if (!/^\d{1,2}:\d{2}$/.test(d)) d = mealDeadline(m);
+  var p = d.split(':');
+  d = pad(Number(p[0])) + ':' + p[1];
+  m.budgetLimit = b;
+  m.mealDeadline = d;
+  LS.set(MEAL_BUDGET_P + m.id, String(b));
+  LS.set(MEAL_DEADLINE_P + m.id, d);
+  if (API && MEAL.server){
+    sendAction({ action:'set_match_budget', matchId:m.id, budgetLimit:b });
+    sendAction({ action:'set_meal_deadline', matchId:m.id, deadline:d });
+  }
+  renderMeal();
+  toast('팀당 예산 ' + won(b) + '원 · 마감 ' + mealClock(d) + ' 로 저장했습니다');
+}
+/* ---------- 집계 ---------- */
+function mealAggregate(orders){
+  var byMenu = {}, keys = [];
+  (orders || []).forEach(function(o){
+    if (!byMenu[o.menu]){
+      byMenu[o.menu] = { menu:o.menu, cat:o.cat, price:o.price, qty:0, amount:0, who:[] };
+      keys.push(o.menu);
+    }
+    var g = byMenu[o.menu];
+    g.qty += o.qty;
+    g.amount += o.price * o.qty;
+    if (g.who.indexOf(o.name) < 0) g.who.push(o.name);
+  });
+  return keys.map(function(k){ return byMenu[k]; });
+}
+function mealTotalAmount(orders){
+  var t = 0;
+  (orders || []).forEach(function(o){ t += o.price * o.qty; });
+  return t;
+}
+/** 팀별 사용액 — 이름이 팀 명단에 있으면 그 팀, 아니면 '미지정' */
+function mealTeamUsage(orders){
+  var teams = mealTeams().map(function(t){ return { name:t.name, used:0, count:0, members:t.members }; });
+  var other = { name:'미지정', used:0, count:0, members:[] };
+  var map = {};
+  teams.forEach(function(t){ t.members.forEach(function(mm){ map[mm.n] = t; }); });
+  (orders || []).forEach(function(o){
+    var t = map[o.name] || other;
+    t.used += o.price * o.qty;
+    t.count += o.qty;
+  });
+  return { teams:teams, other:other };
+}
+function buildMealText(m, orders){
+  var budget = mealBudget(m), teams = mealTeams();
+  var totalBudget = budget * Math.max(teams.length, 1);
+  var total = mealTotalAmount(orders);
+  var lines = [];
+  lines.push('🍱 ' + (m.title || '점심 식사 주문') + ' · 주문 내역');
+  lines.push((m.date ? fmtDate(m.date) : '') + ' ' + (m.time || '') + (m.place ? ' · ' + m.place : ''));
+  lines.push('팀당 ' + won(budget) + '원 × ' + teams.length + '팀 = ' + won(totalBudget) + '원 · 주문 ' + won(total) + '원 (마감 ' + mealClock(mealDeadline(m)) + ')');
+  var map = {}, other = [];
+  teams.forEach(function(t){ t.members.forEach(function(mm){ map[mm.n] = t.name; }); });
+  var buckets = {};
+  teams.forEach(function(t){ buckets[t.name] = { items:[], total:0 }; });
+  buckets['미지정'] = { items:[], total:0 };
+  (orders || []).forEach(function(o){
+    var tname = map[o.name] || '미지정';
+    buckets[tname].items.push(o.name + ' ' + o.menu + ' ×' + o.qty);
+    buckets[tname].total += o.price * o.qty;
+  });
+  var agg = mealAggregate(orders);
+  teams.forEach(function(t){
+    var b = buckets[t.name];
+    lines.push('');
+    lines.push('[' + t.name + '] ' + won(b.total) + '원');
+    if (!b.items.length) lines.push('· 주문 없음');
+    else lines.push('· ' + b.items.join(' / '));
+  });
+  if (buckets['미지정'].items.length){
+    lines.push('');
+    lines.push('[팀 미지정] ' + won(buckets['미지정'].total) + '원');
+    lines.push('· ' + buckets['미지정'].items.join(' / '));
+  }
+  lines.push('');
+  lines.push('[메뉴별 집계]');
+  agg.forEach(function(g){
+    lines.push('· ' + g.menu + ' ' + g.qty + '개 = ' + won(g.amount) + '원 — ' + g.who.join(', '));
+  });
+  var people = {};
+  (orders || []).forEach(function(o){ people[o.name] = 1; });
+  lines.push('');
+  lines.push('합계 ' + won(total) + '원 · ' + agg.length + '개 메뉴 · ' + Object.keys(people).length + '명');
+  return lines.join('\n');
+}
+function mealCopy(m){
+  var orders = mealOrdersFor(m.id);
+  if (!orders.length){ toast('아직 담긴 주문이 없습니다'); return; }
+  var text = buildMealText(m, orders);
+  openSheet('점심 주문 내역', text, '복사하기');
+  lastText = text;
+  copyText(text, function(ok){ if (ok) toast('주문 내역을 복사했습니다 · 단톡방에 붙여넣으세요'); });
+}
+/* ---------- 화면 ---------- */
+function renderMeal(){
+  var box = $('#mealBox');
+  if (!box) return;
+  var m = curMatch();
+  if (!mealOn(m)){ box.hidden = true; box.innerHTML = ''; return; }
+  box.hidden = false;
+
+  var menu = mealMenu();
+  var orders = mealOrdersFor(m.id);
+  var budget = mealBudget(m);
+  var teams = mealTeams();
+  var teamSize = MEAL.teamSize || 5;
+  var total = mealTotalAmount(orders);
+  var totalBudget = budget * Math.max(teams.length, 1);
+  var who = mealWho();
+  var mine = who ? mealOrdersOf(who, m.id) : [];
+  var myTotal = mealTotalAmount(mine);
+  var dl = mealDeadlineLabel(m);
+  var usage = mealTeamUsage(orders);
+
+  function bar(label, used, limit){
+    var pct = limit > 0 ? Math.min(100, Math.round(used / limit * 100)) : 0;
+    return '<div class="meal-bar' + (limit > 0 && used > limit ? ' over' : '') + '">'
+      + '<span>' + esc(label) + '</span>'
+      + '<span class="mbtrack"><i style="width:' + pct + '%"></i></span>'
+      + '<b>' + won(used) + ' / ' + won(limit) + '</b></div>';
+  }
+
+  var html = '';
+  html += '<div class="meal-top"><span class="meal-eyebrow">🍱 점심 식사 주문</span>'
+       + '<span class="meal-dl' + (dl.late ? ' late' : '') + '" id="mealDl">' + esc(dl.text) + '</span></div>';
+  html += '<p class="meal-warn">모임 당일 ' + esc(mealClock(mealDeadline(m))) + '까지 입력하지 않으면 <b>개인 비용 부담</b>!! · 주문 ' + orders.length + '건 ' + won(total) + '원</p>';
+  html += '<div class="meal-bars">' + bar('전체', total, totalBudget) + usage.teams.map(function(t){
+    return bar(t.name, t.used, budget);
+  }).join('') + (usage.other.count ? bar('미지정', usage.other.used, 0) : '') + '</div>';
+  html += '<div class="meal-sumline">팀당 ' + won(budget) + '원 · ' + teams.length + '팀 합계 ' + won(totalBudget)
+       + '원 · 1인 참고 ' + won(Math.floor(budget / Math.max(teamSize, 1))) + '원</div>';
+
+  var me = kkMyName();
+  if (me){
+    html += '<div class="meal-who"><span>주문자 <b>' + esc(me) + '</b></span>'
+         + (who !== me ? '<select id="mealWho"><option value="">다른 이름으로 대리 입력</option>'
+            + mealCandidates().map(function(n){ return '<option value="' + esc(n) + '">' + esc(n) + '</option>'; }).join('') + '</select>' : '')
+         + '</div>';
+  } else {
+    html += '<div class="meal-who"><span>주문자</span><select id="mealWho">'
+         + '<option value="">이름 선택</option>'
+         + mealCandidates().map(function(n){ return '<option value="' + esc(n) + '"' + (n === who ? ' selected' : '') + '>' + esc(n) + '</option>'; }).join('')
+         + '</select><span class="meal-note">로그인 없이도 이름을 골라 담을 수 있어요</span></div>';
+  }
+
+  if (!menu.length){
+    html += '<p class="meal-note">메뉴판을 불러오지 못했습니다 · 시트 「점심식사주문」 탭을 확인해 주세요.</p>';
+  } else {
+    var cats = [], byCat = {};
+    menu.forEach(function(it){
+      if (!byCat[it.cat]){ byCat[it.cat] = []; cats.push(it.cat); }
+      byCat[it.cat].push(it);
+    });
+    html += '<div class="meal-menu">' + cats.map(function(cat){
+      return '<div class="mcat"><div class="mcat-h">' + esc(cat) + '</div>' + byCat[cat].map(function(it){
+        var q = 0;
+        mine.forEach(function(o){ if (o.menu === it.name) q = o.qty; });
+        var nm = esc(it.name), ct = esc(it.cat);
+        return '<div class="mitem' + (q ? ' on' : '') + '">'
+          + '<span class="mname">' + nm + '</span>'
+          + '<span class="mprice">' + won(it.price) + '</span>'
+          + '<span class="mctl">'
+          + (q ? '<button class="mbtn" type="button" data-mealq="' + nm + '" data-cat="' + ct + '" data-d="-1" aria-label="' + nm + ' 빼기">−</button><b>' + q + '</b>' : '')
+          + '<button class="mbtn add" type="button" data-mealq="' + nm + '" data-cat="' + ct + '" data-d="1" aria-label="' + nm + ' 담기">+</button>'
+          + '</span></div>';
+      }).join('') + '</div>';
+    }).join('') + '</div>';
+  }
+
+  html += '<div class="meal-mine"><div class="mrow2">'
+       + (mine.length ? mine.map(function(o){
+           return '<span class="mtag">' + esc(o.menu) + ' ×' + o.qty
+             + ' <button type="button" data-mealdel="' + esc(o.menu) + '" data-cat="' + esc(o.cat) + '" aria-label="' + esc(o.menu) + ' 취소">×</button></span>';
+         }).join('') : '<span class="meal-note">' + (who ? '아직 담은 메뉴가 없습니다 · 위 메뉴에서 + 를 눌러 주세요' : '주문자 이름을 고르면 메뉴를 담을 수 있어요') + '</span>')
+       + '</div><div class="meal-mytotal">내 주문 ' + mine.length + '종 · <b>' + won(myTotal) + '원</b>'
+       + '</div></div>';
+
+  var agg = mealAggregate(orders);
+  html += '<details class="meal-agg"><summary>총괄 집계 · 메뉴별 수량/소계/주문자 (' + agg.length + ')</summary><div class="meal-aggbody">'
+       + (agg.length ? agg.map(function(g){
+           return '<div class="aggrow"><span class="an">' + esc(g.menu) + '</span>'
+             + '<span class="aq">×' + g.qty + '</span><span class="aa">' + won(g.amount) + '</span>'
+             + '<span class="aw">' + esc(g.who.join(', ')) + '</span></div>';
+         }).join('') : '<p class="meal-note">아직 주문이 없습니다.</p>')
+       + '</div><button class="btn gold" id="mealCopy" type="button">주문 내역 한 번에 복사</button></details>';
+
+  html += '<details class="meal-set"><summary>예산 · 마감 설정</summary><div class="meal-setbody">'
+       + '<label>팀당 예산(원)<input id="mealBudget" type="number" min="0" step="1000" value="' + budget + '" inputmode="numeric"></label>'
+       + '<label>마감 시각<input id="mealDeadline" type="time" value="' + esc(mealDeadline(m)) + '"></label>'
+       + '<button class="btn mint" id="mealSave" type="button">저장</button>'
+       + '<p class="meal-note">예산은 매치별로 시트(베타_매치 · 예산한도)에 저장됩니다. 마감 기본값은 ' + esc(MEAL_DEADLINE_DEFAULT) + '. </p>'
+       + '</div></details>';
+
+  if (!MEAL.server && API){
+    html += '<p class="meal-note">새 Code.gs 배포 전이라 주문은 이 기기에만 저장됩니다 · 배포하면 시트에 함께 쌓입니다.</p>';
+  }
+
+  $('#mealBody').innerHTML = html;
+}
+function paintMealDeadline(){
+  var m = curMatch();
+  if (!m || !mealOn(m)) return;
+  var el = $('#mealDl');
+  if (!el) return;
+  var d = mealDeadlineLabel(m);
+  el.textContent = d.text;
+  el.classList.toggle('late', d.late);
+}
+/** 서버 state.meal 을 화면·저장소에 반영 */
+function applyMealState(meal){
+  if (!meal) return;
+  MEAL.server = true;
+  if (meal.menu && meal.menu.length) MEAL.menu = meal.menu;
+  if (meal.teams && meal.teams.length) MEAL.teams = meal.teams;
+  if (Number(meal.teamSize) > 0) MEAL.teamSize = Number(meal.teamSize);
+  if (Number(meal.budgetDefault) > 0) MEAL.budgetDefault = Number(meal.budgetDefault);
+  if (meal.deadlineDefault) MEAL.deadlineDefault = String(meal.deadlineDefault);
+  LS.keys(MEAL_ORDER_P).forEach(function(k){ LS.del(k); });
+  var byMatch = meal.byMatch || {};
+  Object.keys(byMatch).forEach(function(mid){
+    var rows = byMatch[mid] || [];
+    var byName = {}, order = [];
+    rows.forEach(function(r){
+      if (!r || !r.name || !r.menu || !(Number(r.qty) > 0)) return;
+      if (!byName[r.name]){ byName[r.name] = []; order.push(r.name); }
+      byName[r.name].push({ m:r.menu, c:r.cat || '', q:Number(r.qty) || 0, p:Number(r.price) || 0, t:Number(r.ts) || 0 });
+    });
+    order.forEach(function(n){ LS.set(mealOrderKey(mid, n), JSON.stringify(byName[n])); });
+  });
+}
+
 /* ============ 카카오 로그인 ============
    ① 비밀키 없는 정적 페이지 방식
    - 카카오 JavaScript 키만으로 「인가 코드(authorize) → 토큰 교환(/oauth/token)」 왕복이
@@ -2648,6 +3199,9 @@ function applyState(st){
     writePack(m, pack);
   }
 
+  /* 점심 식사 주문 — 새 Code.gs 가 state.meal 을 주면 그것이 정본(구형이면 아래 내장 메뉴판 유지) */
+  if (st.meal) applyMealState(st.meal);
+
   applyAccounts(st.accounts);
 
   render();
@@ -2700,6 +3254,7 @@ function render(){
   renderLogin();
   renderMatchBar();
   renderHero();
+  renderMeal();
   renderRoster();
   renderMe();
   if (activeTab === 'team') renderTeam();
@@ -2746,6 +3301,36 @@ $('#closeBox').addEventListener('click', function(ev){
   var b = t.closest('[data-close5]');
   if (!b) return;
   setClosed(b.getAttribute('data-close5') === 'close');
+});
+
+/* 점심 식사 주문 — 메뉴 담기/빼기 · 주문 취소 · 복사 · 예산 저장 */
+$('#mealBox').addEventListener('click', function(ev){
+  var t = ev.target; if (!t || !t.closest) return;
+  var q = t.closest('[data-mealq]');
+  if (q){
+    mealStep(q.getAttribute('data-mealq'), q.getAttribute('data-cat') || '', Number(q.getAttribute('data-d')) || 1);
+    return;
+  }
+  var d = t.closest('[data-mealdel]');
+  if (d){
+    var m = curMatch();
+    var who = mealWho();
+    if (m && who) mealStep(d.getAttribute('data-mealdel'), d.getAttribute('data-cat') || '', 0 - 30);
+    return;
+  }
+  if (t.closest('#mealCopy')){
+    var cm = curMatch();
+    if (cm) mealCopy(cm);
+    return;
+  }
+  if (t.closest('#mealSave')){ mealSaveSettings(); return; }
+});
+$('#mealBox').addEventListener('change', function(ev){
+  var t = ev.target; if (!t || !t.id) return;
+  if (t.id === 'mealWho'){
+    LS.set(MEAL_WHO_KEY, String(t.value || ''));
+    renderMeal();
+  }
 });
 
 var kkNagShown = false;
@@ -2954,7 +3539,7 @@ document.addEventListener('visibilitychange', function(){ if (!document.hidden){
 /* countdown ticker — 지난 벙개 숨김·기본 방 날짜 넘김도 30초마다 따라간다 */
 setInterval(function(){
   if (prunePastMatches()) render();
-  else paintCountdown();
+  else { paintCountdown(); paintMealDeadline(); }
 }, 30000);
 
 /* boot */
@@ -3000,6 +3585,25 @@ try{ window.__portal = { kidHash:kidHash, kk:kkGet, redirect:KAKAO_REDIRECT, acc
       g[st === 'in' ? 'in' : (st === 'wait' ? 'wait' : 'none')].push(e.name);
     });
     return g;
+  },
+  /* 점심 식사 주문 */
+  meal:{
+    on:function(){ return mealOn(curMatch()); },
+    menu:function(){ return mealMenu(); },
+    teams:function(){ return mealTeams(); },
+    orders:function(mid){ return mealOrdersFor(mid || curMatchId); },
+    of:function(name){ return mealOrdersOf(name || mealWho(), curMatchId); },
+    total:function(mid){ return mealTotalAmount(mealOrdersFor(mid || curMatchId)); },
+    who:function(){ return mealWho(); },
+    setWho:function(n){ LS.set(MEAL_WHO_KEY, String(n || '')); renderMeal(); },
+    add:function(name, cat, d){ mealStep(name, cat || '', Number(d) || 1); },
+    budget:function(){ return mealBudget(curMatch()); },
+    deadline:function(){ return mealDeadline(curMatch()); },
+    deadlineText:function(){ return mealDeadlineLabel(curMatch()).text; },
+    server:function(){ return MEAL.server; },
+    text:function(){ return buildMealText(curMatch(), mealOrdersFor(curMatchId)); },
+    agg:function(){ return mealAggregate(mealOrdersFor(curMatchId)); },
+    usage:function(){ return mealTeamUsage(mealOrdersFor(curMatchId)); }
   } }; }catch(e){}
 render();
 go(activeTab);
