@@ -2632,16 +2632,22 @@ function renderMeal(force){
   html += '<div class="meal-sumline">팀당 ' + won(budget) + '원 · ' + teams.length + '팀 합계 ' + won(totalBudget)
        + '원 · 1인 참고 ' + won(Math.floor(budget / Math.max(teamSize, 1))) + '원</div>';
 
+  /* 시트에서 * 로 표시된 팀 총괄 — 이름 옆에 표시해 대리 입력이 쉽게 */
+  var leads = {};
+  teams.forEach(function(t){ (t.members || []).forEach(function(mm){ if (mm.lead) leads[mm.n] = 1; }); });
+  function whoOptions(sel){
+    return mealCandidates().map(function(n){
+      return '<option value="' + esc(n) + '"' + (sel && n === who ? ' selected' : '') + '>' + esc(n) + (leads[n] ? ' · 총괄' : '') + '</option>';
+    }).join('');
+  }
   var me = kkMyName();
   if (me){
     html += '<div class="meal-who"><span>주문자 <b>' + esc(me) + '</b></span>'
-         + (who !== me ? '<select id="mealWho"><option value="">다른 이름으로 대리 입력</option>'
-            + mealCandidates().map(function(n){ return '<option value="' + esc(n) + '">' + esc(n) + '</option>'; }).join('') + '</select>' : '')
+         + (who !== me ? '<select id="mealWho"><option value="">다른 이름으로 대리 입력</option>' + whoOptions(false) + '</select>' : '')
          + '</div>';
   } else {
     html += '<div class="meal-who"><span>주문자</span><select id="mealWho">'
-         + '<option value="">이름 선택</option>'
-         + mealCandidates().map(function(n){ return '<option value="' + esc(n) + '"' + (n === who ? ' selected' : '') + '>' + esc(n) + '</option>'; }).join('')
+         + '<option value="">이름 선택</option>' + whoOptions(true)
          + '</select><span class="meal-note">로그인 없이도 이름을 골라 담을 수 있어요</span></div>';
   }
 
