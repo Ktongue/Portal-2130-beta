@@ -467,6 +467,7 @@ input,select,textarea{font:inherit;color:inherit}
 .lanenote{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:9px 0 0;font-size:11px;color:var(--ink-3)}
 .lanenote b{font-family:'JetBrains Mono',monospace;font-size:12.5px;color:var(--ink-2);font-weight:700}
 .offtag{display:inline-block;flex:0 0 auto;font-family:'Barlow Condensed',sans-serif;font-size:9.5px;letter-spacing:.04em;padding:1px 4px;border-radius:4px;border:1px solid rgba(200,155,60,.45);color:var(--gold);white-space:nowrap}
+.locktag{display:inline-block;flex:0 0 auto;font-family:'Barlow Condensed',sans-serif;font-size:9.5px;letter-spacing:.04em;padding:1px 4px;border-radius:4px;border:1px solid rgba(10,200,185,.45);color:var(--mint);white-space:nowrap}
 .teams{display:grid;grid-template-columns:1fr;gap:10px;margin-top:10px}
 .team{border-radius:16px;border:1px solid var(--line);padding:12px 12px 6px;position:relative;overflow:hidden;background:var(--panel)}
 .team.blue{border-color:rgba(74,134,255,.34);background:linear-gradient(180deg,rgba(74,134,255,.10),var(--panel) 58%)}
@@ -1502,9 +1503,13 @@ function powerOf(e){
 var NONMAIN_TIER_DROP = 0.50;                                    /* 비주력 라인 티어 하향(2단계) */
 var NONMAIN_PW_DROP = 0.50*(NONMAIN_TIER_DROP/6*100);            /* 전력 환산 = 4.17pt */
 function posListOf(e){
-  if (!e._posList) e._posList = String(e.pos||'').split('/').map(function(s){ return s.trim(); }).filter(Boolean);
+  if (!e._posList) e._posList = String(e.pos||'').split('/').map(posClean).filter(Boolean);
   return e._posList;
 }
+/* 포지션 칸에 붙은 고정 표시(`미드*`, `탑*`) — 별표는 판정에만 쓰고 포지션명에서는 뺀다 */
+function posClean(s){ return String(s == null ? '' : s).replace(/[*＊]/g, '').trim(); }
+function posHasLockMark(s){ return /[*＊]/.test(String(s == null ? '' : s)); }
+function posLabel(e){ return posClean(e && e.pos); }
 function isMainPos(e, pos){
   if (!e._main){
     var raw = posListOf(e), all = raw.indexOf('전 포지션') >= 0, m = {};
@@ -1552,6 +1557,31 @@ function fitOf(e, pos){
   }
   var v = e._fit[pos];
   return v == null ? 0.15 : v;
+}
+/* ---- 포지션 고정 인원 ----
+   이희찬·임소연·김미래는 주력 라인을 거의 바꾸지 않는다(다른 포지션은 전혀 못 함).
+   시트 `포지션` 칸에 별표를 붙인 회원(`미드*`, `탑*`)도 같은 고정 인원으로 본다.
+   고정 인원이 주력이 아닌 라인에 서면 적합도 페널티를 아주 크게 올려, 팀 전력차·맞라인 격차·
+   일반 비주력 페널티보다 먼저 주력 라인을 지킨다. 같은 주력이 한 팀에 겹쳐 수학적으로
+   불가능할 때만(비주력이어도 페널티가 더 작은 후보가 없을 때) 비주력 배치가 남는다.
+   이름은 시트 표기 차이(앞뒤·중간 공백)에 흔들리지 않게 공백을 지우고 비교한다. */
+var POS_LOCK_NAMES = ['이희찬', '임소연', '김미래'];
+var POS_LOCK_PEN = 1000;  /* 고정 인원이 비주력 라인에 섰을 때의 적합도 페널티(FIT_W 를 곱해도 다른 비용을 압도) */
+function nameKey(s){ return String(s == null ? '' : s).replace(/\s+/g, ''); }
+var _lockSet = null;
+function isPosLocked(e){
+  if (!e) return false;
+  if (posHasLockMark(e.pos)) return true;   /* 시트 `포지션` 칸의 * 표시가 우선 */
+  if (!_lockSet){
+    _lockSet = {};
+    for (var i=0;i<POS_LOCK_NAMES.length;i++) _lockSet[nameKey(POS_LOCK_NAMES[i])] = 1;
+  }
+  return !!_lockSet[nameKey(e.name)];
+}
+/* 주력이 아닌 라인에 서는 고정 인원의 페널티 — 주력(또는 포지션 칸이 비어 판단 불가)이면 0 */
+function lockPenalty(e, pos){
+  if (!isPosLocked(e)) return 0;
+  return isMainPos(e, pos) ? 0 : POS_LOCK_PEN;
 }
 /* ---- 맞라인(같은 포지션) 격차 ----
    팀 평균 전력만 맞추면 '탑 +30pt / 서폿 -30pt' 처럼 한 라인이 터지는 조합이 1등이 된다.
@@ -1609,7 +1639,7 @@ function teamPlans(team){
       for (k=0;k<m;k++){
         var e = team[order[k]];
         pw[base + set[k]] = eff[order[k]][set[k]];   /* 비주력 라인은 티어 2단계 낮춘 실효 전력 */
-        penSum += 1 - fitOf(e, POS[set[k]]);
+        penSum += 1 - fitOf(e, POS[set[k]]) + lockPenalty(e, POS[set[k]]);
         ps[ob+k] = set[k];
         od[ob+k] = order[k];
       }
@@ -1753,7 +1783,12 @@ function eachSplit(chosen, fn){
   var pool = chosen.slice();
   var trimmed = false;
   if (pool.length > 12){
-    pool.sort(function(a,b){ return powerOf(b)-powerOf(a); });
+    /* 포지션 고정 인원은 전력과 무관하게 후보에 남긴다(자리를 못 받으면 규칙 자체가 무의미) */
+    pool.sort(function(a,b){
+      var la = isPosLocked(a) ? 1 : 0, lb = isPosLocked(b) ? 1 : 0;
+      if (la !== lb) return lb - la;
+      return powerOf(b)-powerOf(a);
+    });
     pool = pool.slice(0,12);
     trimmed = true;
   }
@@ -1909,7 +1944,7 @@ function renderRoster(){
 }
 /* 신청 그룹: 기존 카드 형태 */
 function mrowHtml(e, st, mine){
-  var sub = e.guest ? (TIER_NAME[e.tier]||'미배치')+' · '+e.pos : (e.pos||'')+(e.team&&e.team!=='용병'?' · '+shortTeam(e.team):'');
+  var sub = e.guest ? (TIER_NAME[e.tier]||'미배치')+' · '+posLabel(e) : posLabel(e)+(e.team&&e.team!=='용병'?' · '+shortTeam(e.team):'');
   return '<li class="mrow '+(st?'st-'+st:'')+'" data-key="'+esc(e.key)+'">'
     + '<span class="tier '+tCls(e.tier)+'">'+esc(tierLabel(e.tier))+'</span>'
     + '<div class="mwho">'
@@ -1924,7 +1959,7 @@ function mrowHtml(e, st, mine){
 }
 /* 미신청 그룹: 이름·티어·소속 칩 (누르면 바로 참가 신청) */
 function chipHtml(e, mine){
-  var sub = e.guest ? (TIER_NAME[e.tier]||'미배치')+' · '+e.pos : (shortTeam(e.team||'') || e.pos || '');
+  var sub = e.guest ? (TIER_NAME[e.tier]||'미배치')+' · '+posLabel(e) : (shortTeam(e.team||'') || posLabel(e) || '');
   return '<li class="mchip" data-key="'+esc(e.key)+'">'
     + '<button class="cbtn" type="button" data-act="in" aria-label="'+esc(e.name)+' 참가 신청">'
     +   '<span class="tier '+tCls(e.tier)+'">'+esc(tierLabel(e.tier))+'</span>'
@@ -2054,10 +2089,12 @@ function teamCard(cls, name, slots, total, team, extra){
   var rows = POS.map(function(pos){
     var e = slots[pos];
     if (!e) return '<div class="slot empty"><span class="pos">'+pos+'</span><div class="pwrap"><span class="pname">— 비어 있음</span></div><span class="pval"></span></div>';
-    var p = powerAt(e, pos), off = !isMainPos(e, pos);
+    var p = powerAt(e, pos), off = !isMainPos(e, pos), lock = isPosLocked(e), known = e._main !== undefined && e._mainKnown !== false;
     var tip = off ? (pos + ' 비주력 라인 · 티어 2단계 하향 (−' + NONMAIN_PW_DROP.toFixed(1) + 'pt)') : (pos + ' 주력 라인');
+    if (lock) tip += (known ? ' · 포지션 고정 인원' : ' · 포지션 고정 인원(명단 포지션 미확인)');
     return '<div class="slot" title="'+esc(tip)+'"><span class="pos">'+pos+'</span>'
       + '<div class="pwrap"><span class="pname"><span>'+esc(e.name)+'</span><em class="tmini '+tCls(e.tier)+'" style="font-style:normal">'+esc(tierLabel(e.tier))+'</em>'
+      + (lock ? '<em class="locktag" style="font-style:normal" title="'+esc(tip)+'">고정</em>' : '')
       + (off ? '<em class="offtag" style="font-style:normal" title="'+esc(tip)+'">비주력</em>' : '')+'</span>'
       + '<span class="pbar"><i style="width:'+Math.min(p,100).toFixed(0)+'%"></i></span></div>'
       + '<span class="pval">'+p.toFixed(1)+'</span></div>';
@@ -3600,7 +3637,26 @@ try{ window.__portal = { kidHash:kidHash, kk:kkGet, redirect:KAKAO_REDIRECT, acc
   /* 그 라인에 섰을 때의 실효 전력(비주력 라인은 티어 2단계 하향) */
   powerAt:function(e, pos){ return powerAt(e, pos); },
   isMainPos:function(e, pos){ return isMainPos(e, pos); },
+  /* 포지션 고정 인원 */
+  isPosLocked:function(e){ return isPosLocked(e); },
+  lockNames:function(){ return POS_LOCK_NAMES.slice(); },
+  lockPenalty:function(e, pos){ return lockPenalty(e, pos); },
   offLane:function(sp){ return offLaneList(sp || {}); },
+  /* 한 팀(이름 목록)의 포지션 배정 — 같은 주력이 겹치는 '불가능한' 팀도 어떻게 푸는지 확인용 */
+  teamPlan:function(names){
+    var map = {}, list = [];
+    snapshot().all.forEach(function(e){ map[nameKey(e.name)] = e; });
+    (names || []).forEach(function(n){ var e = map[nameKey(n)]; if (e) list.push(e); });
+    if (!list.length) return null;
+    var T = teamPlans(list), i = bestPlanIdx(T, null), slots = planSlots(T, i), out = {}, off = [];
+    POS.forEach(function(p){
+      var e = slots[p];
+      if (!e){ out[p] = null; return; }
+      out[p] = {name:e.name, main:isMainPos(e, p), locked:isPosLocked(e), pw:powerAt(e, p)};
+      if (!isMainPos(e, p)) off.push({name:e.name, pos:p, locked:isPosLocked(e)});
+    });
+    return {slots:out, pen:T.pen[i], off:off, n:T.n};
+  },
   positions:function(){ return POS.slice(); },
   groups:function(){
     var s = snapshot(), g = {in:[], wait:[], none:[]};
