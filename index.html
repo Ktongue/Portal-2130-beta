@@ -1583,6 +1583,17 @@ function lockPenalty(e, pos){
   if (!isPosLocked(e)) return 0;
   return isMainPos(e, pos) ? 0 : POS_LOCK_PEN;
 }
+/* ---- 비주력 배치 최소화 ----
+   비주력 라인에 서면 "내가 팀에 민폐"라는 자기효능감 저하가 와서 동호회 만족도가 뚝 떨어진다.
+   그래서 일반 인원이 주력이 아닌 라인에 서는 것 자체에 큰 페널티를 준다(FIT_W 곱해 320점).
+   맞라인 격차(RMS·최대)나 팀 평균 전력차는 수 점~수십 점이라, 이 페널티 앞에서는 순서가 바뀌지 않는다.
+   우선순위: ① 고정 인원 주력(POS_LOCK_PEN 1000) ≫ ② 비주력 인원 수(NONMAIN_POS_PEN 100) > ③ 전력차·맞라인·지망.
+   팀 안에서 비주력 수를 하나 줄이는 이득(100)이 다른 어떤 비용보다 크므로, 비주력 0명 조합이
+   존재하면 그중에서만 고르고, 불가능해도 1명 조합이 2명 조합보다 항상 앞선다. */
+var NONMAIN_POS_PEN = 100;   /* 일반 인원이 비주력 라인에 섰을 때의 페널티(주력이면 0) */
+function nonMainPenalty(e, pos){
+  return isMainPos(e, pos) ? 0 : NONMAIN_POS_PEN;
+}
 /* ---- 맞라인(같은 포지션) 격차 ----
    팀 평균 전력만 맞추면 '탑 +30pt / 서폿 -30pt' 처럼 한 라인이 터지는 조합이 1등이 된다.
    두 팀의 포지션 배정을 함께 고르면서, 같은 라인끼리의 전력 차이(RMS·최대값)도 점수에 넣는다. */
@@ -1639,7 +1650,7 @@ function teamPlans(team){
       for (k=0;k<m;k++){
         var e = team[order[k]];
         pw[base + set[k]] = eff[order[k]][set[k]];   /* 비주력 라인은 티어 2단계 낮춘 실효 전력 */
-        penSum += 1 - fitOf(e, POS[set[k]]) + lockPenalty(e, POS[set[k]]);
+        penSum += 1 - fitOf(e, POS[set[k]]) + lockPenalty(e, POS[set[k]]) + nonMainPenalty(e, POS[set[k]]);
         ps[ob+k] = set[k];
         od[ob+k] = order[k];
       }
@@ -2037,7 +2048,9 @@ function renderTeam(){
     + laneRowHtml(sp, L)
     + '<p class="lanenote"><span>맞라인 최대 <b>'+L.max.toFixed(1)+'pt</b> · 평균 '+L.avg.toFixed(1)+'pt</span>'
     +   '<span class="bal-state '+lCls+'">'+lName+'</span></p>'
-    + (offs.length ? '<p class="lanenote"><span>비주력 라인 <b>'+offs.length+'</b>명 · 티어 2단계 낮춰 반영</span><span>'+esc(offs.map(function(o){ return o.pos; }).join('·'))+'</span></p>' : '')
+    + (offs.length
+        ? '<p class="lanenote"><span>비주력 라인 <b>'+offs.length+'</b>명 · 티어 2단계 낮춰 반영</span><span>'+esc(offs.map(function(o){ return o.pos; }).join('·'))+'</span></p>'
+        : '<p class="lanenote"><span>비주력 라인 <b>0</b>명 · 전원 주력 라인</span><span class="bal-state s-perfect">배치 만족</span></p>')
     + '</div>';
 
   html += '<div class="teams">'+teamCard('blue','블루팀',sp.slotsB,sp.pb,sp.blue,'')+teamCard('red','레드팀',sp.slotsR,sp.pr,sp.red,'')+'</div>';
@@ -2137,6 +2150,7 @@ function buildTeamText(sp){
   lines.push('맞라인 최대 Δ'+L.max.toFixed(1)+'pt · 평균 Δ'+L.avg.toFixed(1)+'pt');
   var offs = offLaneList(sp).filter(function(o){ return o.drop > 0.01; });
   if (offs.length) lines.push('※ 비주력 라인 ' + offs.length + '명은 티어 2단계 낮춰 반영');
+  else lines.push('※ 전원 주력 라인 배치(비주력 0명)');
   lines.push('전력차 Δ'+sp.delta.toFixed(1)+' · 균형 '+(sp.delta<1.5?'완벽':sp.delta<3?'좋음':sp.delta<6?'보통':'기움'));
   return lines.join('\n');
 }
@@ -3641,6 +3655,8 @@ try{ window.__portal = { kidHash:kidHash, kk:kkGet, redirect:KAKAO_REDIRECT, acc
   isPosLocked:function(e){ return isPosLocked(e); },
   lockNames:function(){ return POS_LOCK_NAMES.slice(); },
   lockPenalty:function(e, pos){ return lockPenalty(e, pos); },
+  /* 비주력(주력 아닌 라인) 페널티 — 0 이면 주력 */
+  nonMainPenalty:function(e, pos){ return nonMainPenalty(e, pos); },
   offLane:function(sp){ return offLaneList(sp || {}); },
   /* 한 팀(이름 목록)의 포지션 배정 — 같은 주력이 겹치는 '불가능한' 팀도 어떻게 푸는지 확인용 */
   teamPlan:function(names){
