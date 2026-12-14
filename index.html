@@ -2583,8 +2583,15 @@ function renderMeal(){
   var box = $('#mealBox');
   if (!box) return;
   var m = curMatch();
-  if (!mealOn(m)){ box.hidden = true; box.innerHTML = ''; return; }
+  if (!mealOn(m)){
+    box.hidden = true;
+    var old = $('#mealBody');
+    if (old) old.innerHTML = '';      /* 껍데기(#mealBody)는 남겨 두고 내용만 비운다 */
+    return;
+  }
   box.hidden = false;
+  var body = $('#mealBody');
+  if (!body){ box.innerHTML = '<div class="meal-in" id="mealBody"></div>'; body = $('#mealBody'); }
 
   var menu = mealMenu();
   var orders = mealOrdersFor(m.id);
@@ -2682,7 +2689,7 @@ function renderMeal(){
     html += '<p class="meal-note">새 Code.gs 배포 전이라 주문은 이 기기에만 저장됩니다 · 배포하면 시트에 함께 쌓입니다.</p>';
   }
 
-  $('#mealBody').innerHTML = html;
+  body.innerHTML = html;
 }
 function paintMealDeadline(){
   var m = curMatch();
