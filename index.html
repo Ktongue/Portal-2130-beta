@@ -2406,9 +2406,9 @@ function mealDeadlineLabel(m){
   return { text:'⏰ ' + mealClock(hhmm) + ' 마감 · ' + left + ' 남음', late:false, left:diff };
 }
 function mealWho(){
-  var me = kkMyName();
-  if (me) return me;
-  return String(LS.get(MEAL_WHO_KEY) || '');
+  var pick = String(LS.get(MEAL_WHO_KEY) || '');   /* 주문자 칸에서 고른 이름(대리 입력) */
+  if (pick) return pick;
+  return kkMyName();
 }
 function mealCandidates(){
   var s = snapshot();
@@ -2642,8 +2642,10 @@ function renderMeal(force){
   }
   var me = kkMyName();
   if (me){
-    html += '<div class="meal-who"><span>주문자 <b>' + esc(me) + '</b></span>'
-         + (who !== me ? '<select id="mealWho"><option value="">다른 이름으로 대리 입력</option>' + whoOptions(false) + '</select>' : '')
+    html += '<div class="meal-who"><span>주문자 <b>' + esc(who || me) + '</b></span>'
+         + '<select id="mealWho"><option value=""' + (LS.get(MEAL_WHO_KEY) ? '' : ' selected') + '>내 이름 (' + esc(me) + ')</option>'
+         + whoOptions(true) + '</select>'
+         + '<span class="meal-note">' + (LS.get(MEAL_WHO_KEY) ? '대리 입력 중 · 내 이름으로 돌아가려면 위에서 다시 고르세요' : '총괄은 이름을 골라 대신 담을 수 있어요') + '</span>'
          + '</div>';
   } else {
     html += '<div class="meal-who"><span>주문자</span><select id="mealWho">'
@@ -2888,6 +2890,7 @@ function kkSetMember(name, org, quiet){
   var s = kkGet(); if (!s) return;
   s.member = name; s.org = org || ''; s.at = Date.now();
   kkSet(s);
+  LS.del(MEAL_WHO_KEY);   /* 본인 이름을 다시 연결하면 식사 주문의 대리 입력 선택은 초기화 */
   renderLogin(); renderMe();
   if (!quiet) toast(name + ' 님으로 연결했습니다');
 }
