@@ -2581,10 +2581,16 @@ function mealCopy(m){
   copyText(text, function(ok){ if (ok) toast('주문 내역을 복사했습니다 · 단톡방에 붙여넣으세요'); });
 }
 /* ---------- 화면 ---------- */
-function renderMeal(){
+function renderMeal(force){
   var box = $('#mealBox');
   if (!box) return;
   var m = curMatch();
+  /* 예산·마감 칸에 입력 중이면 다시 그리지 않는다(30초 동기화에 입력값이 날아가지 않게) */
+  var ae = document.activeElement;
+  if (!force && ae && (ae.id === 'mealBudget' || ae.id === 'mealDeadline')){
+    paintMealDeadline();
+    return;
+  }
   if (!mealOn(m)){
     box.hidden = true;
     var old = $('#mealBody');
@@ -2706,7 +2712,7 @@ function paintMealDeadline(){
 function applyMealState(meal){
   if (!meal) return;
   MEAL.server = true;
-  if (meal.menu && meal.menu.length) MEAL.menu = meal.menu;
+  if (meal.menu instanceof Array) MEAL.menu = meal.menu;   /* 새 Code.gs 가 빈 메뉴판을 주면 그대로 (꾸밈 없이 안내) */
   if (meal.teams && meal.teams.length) MEAL.teams = meal.teams;
   if (Number(meal.teamSize) > 0) MEAL.teamSize = Number(meal.teamSize);
   if (Number(meal.budgetDefault) > 0) MEAL.budgetDefault = Number(meal.budgetDefault);
@@ -3338,7 +3344,7 @@ $('#mealBox').addEventListener('change', function(ev){
   var t = ev.target; if (!t || !t.id) return;
   if (t.id === 'mealWho'){
     LS.set(MEAL_WHO_KEY, String(t.value || ''));
-    renderMeal();
+    renderMeal(true);
   }
 });
 
