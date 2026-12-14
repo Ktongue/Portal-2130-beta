@@ -2398,9 +2398,11 @@ function mealDeadlineLabel(m){
   if (!dl) return { text:'마감 ' + mealClock(hhmm), late:false };
   var diff = dl.getTime() - Date.now();
   if (diff <= 0) return { text:'⛔ 주문 마감 · ' + mealClock(hhmm) + ' 지남', late:true, gone:true };
+  if (diff > 86400000){
+    return { text:'⏰ ' + mealClock(hhmm) + ' 마감 · D-' + Math.ceil(diff / 86400000), late:false, left:diff };
+  }
   var h = Math.floor(diff / 3600000), mi = Math.floor((diff % 3600000) / 60000);
   var left = h > 0 ? h + '시간 ' + mi + '분' : mi + '분';
-  if (diff > 86400000) left = 'D-' + Math.ceil(diff / 86400000);
   return { text:'⏰ ' + mealClock(hhmm) + ' 마감 · ' + left + ' 남음', late:false, left:diff };
 }
 function mealWho(){
