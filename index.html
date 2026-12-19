@@ -900,7 +900,6 @@ details.formula .fx code{font-family:'JetBrains Mono',monospace;color:var(--gold
         <input id="rq" type="search" placeholder="회원 검색" autocomplete="off">
       </label>
       <select id="rsort">
-        <option value="rank">시트 순위</option>
         <option value="pt">승점</option>
         <option value="wr">승률</option>
         <option value="games">경기수</option>
@@ -2192,13 +2191,12 @@ function openSheet(title, body, doneLabel){
 function closeSheet(){ $('#sheetWrap').hidden = true; }
 
 /* ============ render: rank ============ */
-var rq = '', rsort = 'rank';
+var rq = '', rsort = 'pt';
 function renderRank(){
   var rows = MEMBERS.slice();
   var text = rq.trim().toLowerCase();
   if (text) rows = rows.filter(function(m){ return (m.n+' '+m.riot+' '+m.team).toLowerCase().indexOf(text) >= 0; });
   var keyFn = {
-    rank: function(a,b){ return (a.rank||99)-(b.rank||99); },
     pt: function(a,b){ return (b.pt||0)-(a.pt||0) || (b.kda||0)-(a.kda||0); },
     wr: function(a,b){ return ((b.w||0)/Math.max(b.g||0,1))-((a.w||0)/Math.max(a.g||0,1)); },
     games: function(a,b){ return (b.g||0)-(a.g||0); },
@@ -2213,8 +2211,8 @@ function renderRank(){
 
   $('#rankList').innerHTML = rows.map(function(m, i){
     var wr = m.g>0 ? m.w/m.g : 0;
-    var cls = (rsort==='rank' && m.rank===1) ? 'top1' : (rsort==='rank' && m.rank===2) ? 'top2' : (rsort==='rank' && m.rank===3) ? 'top3' : '';
-    var rk = rsort==='rank' ? (m.rank||'-') : (i+1);
+    var cls = (rsort==='pt' && i===0) ? 'top1' : (rsort==='pt' && i===1) ? 'top2' : (rsort==='pt' && i===2) ? 'top3' : '';
+    var rk = i+1;
     return '<div class="rrow '+cls+'">'
       + '<div class="rk">'+rk+'</div>'
       + '<div class="rmain"><div class="rtop"><b>'+esc(m.n)+'</b>'
