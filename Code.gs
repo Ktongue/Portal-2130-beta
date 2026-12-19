@@ -47,7 +47,7 @@ var SH = {
   matches: '베타_매치',
   meal: '점심식사주문',
   orders: '베타_식사주문',
-  plan: '27년계획',
+  plan: "'27년계획",
   h2h: '상대별전적',
   likes: '베타_좋아요',
   noteJg: '정글수업',
@@ -390,6 +390,7 @@ function newMember(name) {
 
 function readPlan() {
   var tab = readSheetRows(SH.plan);
+  if (!tab) tab = readSheetRows('27년계획');   /* 탭 이름이 앞 따옴표 없이 바뀐 경우 대비 */
   if (!tab) return null;
   var a = [], c = [];
   for (var i = 0; i < tab.values.length; i++) {
