@@ -46,7 +46,12 @@ var SH = {
   acct: '베타_계정',
   matches: '베타_매치',
   meal: '점심식사주문',
-  orders: '베타_식사주문'
+  orders: '베타_식사주문',
+  plan: '27년계획',
+  h2h: '상대별전적',
+  likes: '베타_좋아요',
+  noteJg: '정글수업',
+  noteAd: '원딜과외'
 };
 
 var CFG_HEADERS = ['항목', '값'];
@@ -54,6 +59,7 @@ var APPLY_HEADERS = ['ID', '이름', '구분', '티어', '포지션', '상태', 
 var MVP_HEADERS = ['날짜', '종류', '작성자ID', '작성자', '내용', '시각', '매치ID'];
 var ACCT_HEADERS = ['카카오ID', '카카오닉네임', '회원이름', '소속', '연결시각'];
 var MATCH_HEADERS = ['매치ID', '제목', '유형', '날짜', '시간', '장소메모', '상태', '생성시각', '예산한도', '식사마감'];
+var LIKE_HEADERS = ['키', '작성자ID', '작성자', '시각'];
 var BASE_MATCH_ID = 'base';                 // 「베타_설정」의 오늘 기본 매치
 var MATCH_KINDS = ['벙개', '오프', '정기'];
 
@@ -82,6 +88,9 @@ function doGet(e) {
       var st = buildState();
       writeCache(st);
       return jsonOut(st);
+    }
+    if (action === 'notes') {
+      return jsonOut(readNotes());
     }
     return jsonOut({ ok: false, error: '알 수 없는 action: ' + action });
   } catch (err) {
@@ -127,6 +136,7 @@ function doPost(e) {
     else if (action === 'delete_meal_order') deleteMealOrder(body);
     else if (action === 'set_match_budget') setMealSetting(body, 'budget');
     else if (action === 'set_meal_deadline') setMealSetting(body, 'deadline');
+    else if (action === 'toggle_like') toggleLike(body);
     else return jsonOut({ ok: false, error: '알 수 없는 action: ' + action });
 
     var st = buildState();
@@ -238,7 +248,10 @@ function buildState() {
       deadlineDefault: mealDeadline,
       byMatch: mealByMatch,
       sheet: SH.orders
-    }
+    },
+    plan: readPlan(),
+    h2h: readH2h(),
+    likes: readLikeCounts()
   };
 }
 
@@ -371,6 +384,145 @@ function newMember(name) {
     n: name, riot: '', tier: '-', mbti: '', pos: '', team: '',
     rank: 0, g: 0, w: 0, l: 0, pt: 0, kda: 0, dd: 0, pw: {}
   };
+}
+
+/* ---------- 2027 계획 (27년계획) ---------- */
+
+function readPlan() {
+  var tab = readSheetRows(SH.plan);
+  if (!tab) return null;
+  var a = [], c = [];
+  for (var i = 0; i < tab.values.length; i++) {
+    var row = tab.values[i] || [];
+    var av = str(row[0]);
+    var cv = row.length > 2 ? str(row[2]) : '';
+    if (av) a.push(av);
+    if (cv) c.push(cv);
+  }
+  if (!a.length) return null;
+  var months = [], lines = [];
+  for (var j = 0; j < a.length; j++) {
+    if (j < 2) continue;
+    var mm = a[j].match(/^(\d{1,2})\s*월\s+(.+)$/);
+    if (mm) months.push({ m: num(mm[1]), duo: mm[2] });
+    else lines.push(a[j]);
+  }
+  return { title: a[0] || '', subtitle: a[1] || '', months: months, lines: lines, memos: c };
+}
+
+/* ---------- 상대별 전적 (상대별전적) ---------- */
+
+function readH2h() {
+  var sh = null;
+  try { sh = ss().getSheetByName(SH.h2h); } catch (err) { sh = null; }
+  if (!sh) return null;
+  var last = sh.getLastRow(), lastCol = sh.getLastColumn();
+  if (last < 2 || lastCol < 2) return {};
+  var vals = sh.getRange(1, 1, last, lastCol).getValues();
+  var head = vals[0] || [];
+  var names = [];
+  for (var c = 1; c < head.length; c++) names.push(str(head[c]));
+  var out = {};
+  for (var r = 1; r < vals.length; r++) {
+    var row = vals[r] || [];
+    var from = str(row[0]);
+    if (!from) continue;
+    var list = [];
+    for (var cc = 1; cc < row.length; cc++) {
+      var nm = names[cc - 1];
+      if (!nm) continue;
+      var m = str(row[cc]).match(/(\d+)\s*승\s*(\d+)\s*패/);
+      if (!m) continue;
+      var w = Number(m[1]), l = Number(m[2]);
+      if (!(w + l > 0)) continue;
+      list.push({ n: nm, w: w, l: l });
+    }
+    list.sort(function(x, y){ return (y.w + y.l) - (x.w + x.l) || (y.w - y.l) - (x.w - x.l) || (x.n < y.n ? -1 : x.n > y.n ? 1 : 0); });
+    out[from] = list;
+  }
+  return out;
+}
+
+/* ---------- 좋아요 (베타_좋아요) ---------- */
+
+function readLikeCounts() {
+  var sh = ensureSheet(SH.likes, LIKE_HEADERS);
+  var last = sh.getLastRow();
+  var out = {};
+  if (last < 2) return out;
+  var vals = sh.getRange(2, 1, last - 1, 2).getValues();
+  for (var i = 0; i < vals.length; i++) {
+    var k = str(vals[i][0]);
+    if (!k) continue;
+    out[k] = (Number(out[k]) || 0) + 1;
+  }
+  return out;
+}
+
+function toggleLike(body) {
+  var sh = ensureSheet(SH.likes, LIKE_HEADERS);
+  ensureHeaderCols(sh, LIKE_HEADERS);
+  var key = str(body.key).replace(/[^A-Za-z0-9_-]/g, '').slice(0, 32);
+  var vid = str(body.vid).replace(/[^A-Za-z0-9_-]/g, '').slice(0, 40);
+  if (!key) throw new Error('좋아요 대상이 없습니다');
+  if (!vid) throw new Error('작성자 ID가 없습니다');
+  var last = sh.getLastRow();
+  if (last >= 2) {
+    var vals = sh.getRange(2, 1, last - 1, 2).getValues();
+    for (var i = 0; i < vals.length; i++) {
+      if (str(vals[i][0]) === key && str(vals[i][1]) === vid) {
+        sh.deleteRow(i + 2);
+        return;
+      }
+    }
+  }
+  sh.appendRow([key, vid, str(body.who).slice(0, 12), Date.now()]);
+}
+
+/* ---------- 수업 노트 (정글수업 · 원딜과외) ---------- */
+
+function readNotes() {
+  return {
+    ok: true,
+    serverTime: nowText(),
+    notes: {
+      jungle: readNoteTab(SH.noteJg, 'jungle'),
+      ad: readNoteTab(SH.noteAd, 'ad')
+    }
+  };
+}
+
+function readNoteTab(name, kind) {
+  var sh = null;
+  try { sh = ss().getSheetByName(name); } catch (err) { sh = null; }
+  if (!sh) return null;
+  var last = sh.getLastRow();
+  if (last < 1) return null;
+  var vals = sh.getRange(1, 1, last, 1).getValues();
+  var re = kind === 'ad' ? /^\s*Day\s*\d+/i : /^\s*\(?\s*\d+\s*일차/;
+  var intro = [], days = [], cur = null;
+  for (var i = 0; i < vals.length; i++) {
+    var raw = String(vals[i][0] == null ? '' : vals[i][0]).replace(/\u00a0/g, ' ').replace(/\s+$/, '');
+    var t = raw.replace(/^\s+/, '');
+    if (!t) {
+      if (cur) cur.lines.push('');
+      else if (intro.length) intro.push('');
+      continue;
+    }
+    if (re.test(t)) {
+      cur = { t: t, lines: [] };
+      days.push(cur);
+      continue;
+    }
+    if (cur) cur.lines.push(raw);
+    else intro.push(t);
+  }
+  for (var d = 0; d < days.length; d++) {
+    var L = days[d].lines;
+    while (L.length && !str(L[L.length - 1])) L.pop();
+  }
+  while (intro.length && !str(intro[intro.length - 1])) intro.pop();
+  return { days: days, intro: intro };
 }
 
 /* ---------- 베타_설정 ---------- */
@@ -1410,10 +1562,12 @@ function ensureBetaSheets() {
   ensureSheet(SH.acct, ACCT_HEADERS);
   ensureSheet(SH.matches, MATCH_HEADERS);
   ensureSheet(SH.orders, MEAL_HEADERS);
+  ensureSheet(SH.likes, LIKE_HEADERS);
   ensureHeaderCols(ensureSheet(SH.apply, APPLY_HEADERS), APPLY_HEADERS);
   ensureHeaderCols(ensureSheet(SH.mvp, MVP_HEADERS), MVP_HEADERS);
   ensureHeaderCols(ensureSheet(SH.matches, MATCH_HEADERS), MATCH_HEADERS);
   ensureHeaderCols(ensureSheet(SH.orders, MEAL_HEADERS), MEAL_HEADERS);
+  ensureHeaderCols(ensureSheet(SH.likes, LIKE_HEADERS), LIKE_HEADERS);
   readConfig();
 }
 

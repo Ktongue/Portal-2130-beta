@@ -697,7 +697,7 @@ details.formula .fx code{font-family:'JetBrains Mono',monospace;color:var(--gold
 /* ---------- tabbar ---------- */
 .tabbar{
   position:fixed;left:0;right:0;bottom:0;z-index:30;
-  display:grid;grid-template-columns:repeat(3,1fr);
+  display:grid;grid-template-columns:repeat(4,1fr);
   background:var(--tabbar);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
   border-top:1px solid var(--line);
   padding:5px 8px calc(5px + env(safe-area-inset-bottom));
@@ -745,6 +745,49 @@ details.formula .fx code{font-family:'JetBrains Mono',monospace;color:var(--gold
 }
 .sheet .btn{width:100%}
 .sheet-hint{font-size:11px;color:var(--ink-3);line-height:1.5}
+
+/* ---------- what's coming next ---------- */
+.nextcard{margin-top:12px}
+.next-head{display:flex;align-items:center;gap:8px;width:100%;padding:13px 14px;text-align:left;color:inherit}
+.next-k{flex:0 0 auto;font-size:10px;font-weight:800;letter-spacing:.11em;text-transform:uppercase;color:var(--gold-bright)}
+.next-t{flex:1;min-width:0;font-size:12.5px;font-weight:600;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.next-arrow{flex:0 0 auto;font-size:11px;color:var(--ink-3);transition:.2s}
+.next-head[aria-expanded="true"] .next-arrow{transform:rotate(180deg)}
+.next-body{padding:2px 14px 13px;border-top:1px solid var(--line-soft)}
+.next-months{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin:10px 0}
+.nm{display:flex;flex-direction:column;gap:1px;padding:6px 8px;border:1px solid var(--line);border-radius:9px;background:var(--panel-2)}
+.nm b{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--gold-bright)}
+.nm span{font-size:11.5px;color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.next-raw{font-size:12px;line-height:1.65;color:var(--ink-2);white-space:pre-wrap;word-break:break-word}
+.next-memo{margin-top:8px;padding-top:8px;border-top:1px dashed var(--line);font-size:11px;line-height:1.55;color:var(--ink-3);white-space:pre-wrap}
+.next-like{margin-top:11px;padding-top:11px;border-top:1px solid var(--line-soft);display:flex;align-items:center;gap:8px}
+.likebtn{display:inline-flex;align-items:center;gap:6px;min-height:38px;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--panel-2);font-size:12.5px;font-weight:600;color:var(--ink-2)}
+.likebtn b{font-family:'JetBrains Mono',monospace}
+.likebtn.on{border-color:var(--line-gold);background:rgba(200,155,60,.14);color:var(--gold-bright)}
+.next-likenote{font-size:10.5px;color:var(--ink-3)}
+.rrow{cursor:pointer}
+
+/* ---------- 상대별 전적 ---------- */
+.h2hlist{overflow:auto;max-height:54vh;display:flex;flex-direction:column;gap:4px}
+.h2hrow{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border-radius:9px;background:var(--panel-2);border:1px solid var(--line-soft)}
+.h2hrow b{font-size:12.5px;font-weight:600}
+.h2hscore{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--ink-2);white-space:nowrap;font-style:normal}
+.h2hscore .w{color:var(--mint);font-weight:700}
+.h2hscore .l{color:var(--ink-3)}
+.h2hscore.lose{color:var(--red)}
+.h2hscore.lose .w{color:var(--red)}
+.h2hscore.even .w{color:var(--ink-2)}
+
+/* ---------- 수업노트 ---------- */
+.chip.on{color:var(--gold-bright);border-color:var(--line-gold);background:rgba(200,155,60,.14)}
+.nseg{margin-top:12px}
+.nintro{font-size:11.5px;color:var(--ink-3);line-height:1.55;margin:2px 2px 8px;white-space:pre-wrap}
+.nday{margin-top:7px;background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.nday summary{list-style:none;display:flex;align-items:flex-start;gap:7px;padding:11px 12px;font-size:12.5px;color:var(--ink);cursor:pointer;line-height:1.45}
+.nday summary::-webkit-details-marker{display:none}
+.nday summary:before{content:'▸';color:var(--ink-3);font-size:11px;transition:.15s;line-height:1.5}
+.nday[open] summary:before{transform:rotate(90deg)}
+.nday .ntext{padding:0 12px 12px;font-size:12px;line-height:1.7;color:var(--ink-2);white-space:pre-wrap;word-break:break-word}
 
 @media (min-width:720px){
   .teams{grid-template-columns:1fr 1fr}
@@ -864,6 +907,16 @@ details.formula .fx code{font-family:'JetBrains Mono',monospace;color:var(--gold
     </details>
 
     <p class="note">이 페이지를 여는 동호회원 모두가 함께 봅니다. 각자 자기 이름을 눌러 <b>참가</b>를 남기면 10명까지 확정, 그 뒤는 자동으로 <b>대기</b>가 됩니다.</p>
+
+    <!-- ============ What's coming next ============ -->
+    <section class="card nextcard" id="nextBox" hidden>
+      <button class="next-head" id="nextToggle" type="button" aria-expanded="false" aria-controls="nextBody">
+        <span class="next-k">What's coming next</span>
+        <span class="next-t" id="nextTitle">—</span>
+        <span class="next-arrow" aria-hidden="true">▾</span>
+      </button>
+      <div class="next-body" id="nextBody" hidden></div>
+    </section>
   </section>
 
   <!-- ============ TEAM ============ -->
@@ -908,6 +961,7 @@ details.formula .fx code{font-family:'JetBrains Mono',monospace;color:var(--gold
       </select>
     </div>
     <div class="rlist" id="rankList"></div>
+    <p class="note">회원 줄을 누르면 맞라인 상대별 전적이 열립니다.</p>
 
     <div class="card mvp">
       <div class="cardhead"><h2>오늘의 MVP</h2><span class="date" id="mvpDate">—</span></div>
@@ -924,6 +978,20 @@ details.formula .fx code{font-family:'JetBrains Mono',monospace;color:var(--gold
     </div>
     <p class="note">MVP 표와 코멘트는 이 페이지를 함께 쓰는 사람들의 화면에 같은 값으로 쌓입니다. 내 표는 다시 눌러 바꿀 수 있습니다.</p>
   </section>
+
+  <!-- ============ 수업노트 ============ -->
+  <section class="panel" id="p-notes">
+    <div class="sect-head" style="margin-top:14px">
+      <h2>수업노트</h2>
+      <span class="eyebrow" id="noteMeta">—</span>
+    </div>
+    <div class="chips nseg" id="noteSeg">
+      <button class="chip on" data-nsrc="jungle" type="button">정글수업 · GGA</button>
+      <button class="chip" data-nsrc="ad" type="button">원딜과외 · 땅우양</button>
+    </div>
+    <p class="nintro" id="noteIntro" hidden></p>
+    <div id="noteBody"></div>
+  </section>
 </div>
 
 <nav class="tabbar" id="tabs">
@@ -939,6 +1007,10 @@ details.formula .fx code{font-family:'JetBrains Mono',monospace;color:var(--gold
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8"/><path d="M12 17v4"/><path d="M7 4h10v4a5 5 0 0 1-10 0Z"/><path d="M17 5h3v2a3 3 0 0 1-3 3"/><path d="M7 5H4v2a3 3 0 0 0 3 3"/></svg>
     <span>랭킹 · 리뷰</span>
   </button>
+  <button data-tab="notes" aria-label="수업노트">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5Z"/><path d="M4 5.5v15"/><path d="M8.5 7.5h7"/><path d="M8.5 11h5"/></svg>
+    <span>수업노트</span>
+  </button>
 </nav>
 
 <div class="toast" id="toast"></div>
@@ -949,6 +1021,15 @@ details.formula .fx code{font-family:'JetBrains Mono',monospace;color:var(--gold
     <pre id="sheetBody"></pre>
     <p class="sheet-hint">글자를 길게 누르면 복사할 수 있습니다. 자동 복사가 되지 않으면 이렇게 해 주세요.</p>
     <button class="btn gold" id="sheetCopy">다시 복사 시도</button>
+  </div>
+</div>
+
+<div class="sheetwrap" id="h2hWrap" hidden>
+  <div class="scrim" data-h2hclose="1"></div>
+  <div class="sheet">
+    <div class="sheet-top"><b id="h2hTitle">상대별 전적</b><button type="button" data-h2hclose="1">닫기</button></div>
+    <div class="h2hlist" id="h2hBody"></div>
+    <p class="sheet-hint">맞라인 상대로만 집계합니다. 한 번도 맞붙지 않은 상대는 뺐어요.</p>
   </div>
 </div>
 
@@ -1835,7 +1916,11 @@ function eachSplit(chosen, fn){
 var teamSel = {}, teamSelSig = null, altIdx = 0, aceSwap = false, splitCache = {sig:'', list:[]};
 var activeTab = 'lobby';
 try{ activeTab = sessionStorage.getItem('p1130.tab') || 'lobby'; }catch(e){}
-if (['lobby','team','rank'].indexOf(activeTab) < 0) activeTab = 'lobby';
+if (['lobby','team','rank','notes'].indexOf(activeTab) < 0) activeTab = 'lobby';
+
+/* 2027 계획 · 상대별 전적 · 좋아요 · 수업노트 */
+var PLAN = null, H2H = null, LIKES = {}, NOTES = null;
+var nextOpen = false, noteSrc = 'jungle', notesBusy = false, notesErr = '';
 
 function confSig(){ return snapshot().conf.map(function(e){ return e.key; }).join(','); }
 
@@ -2213,7 +2298,7 @@ function renderRank(){
     var wr = m.g>0 ? m.w/m.g : 0;
     var cls = (rsort==='pt' && i===0) ? 'top1' : (rsort==='pt' && i===1) ? 'top2' : (rsort==='pt' && i===2) ? 'top3' : '';
     var rk = i+1;
-    return '<div class="rrow '+cls+'">'
+    return '<div class="rrow '+cls+'" data-h2h="'+esc(m.n)+'" role="button" tabindex="0">'
       + '<div class="rk">'+rk+'</div>'
       + '<div class="rmain"><div class="rtop"><b>'+esc(m.n)+'</b>'
       +   '<em class="tmini '+tCls(m.tier)+'" style="font-style:normal">'+esc(tierLabel(m.tier))+'</em>'
@@ -2223,6 +2308,95 @@ function renderRank(){
       + '<div class="rside"><b>'+(m.pt>0?'+':'')+(m.pt||0)+'</b><span>승점</span></div>'
       + '</div>';
   }).join('') || '<div class="empty"><p>검색 결과가 없습니다.</p></div>';
+}
+
+/* ============ What's coming next · 상대별 전적 · 수업노트 ============ */
+function likeVid(){
+  var k = kkGet();
+  if (k && k.kid) return 'k' + kidHash(k.kid);
+  var v = LS.get('p1130.likevid');
+  if (!v){ v = 'v' + Date.now().toString(36) + Math.random().toString(36).slice(2,6); LS.set('p1130.likevid', v); }
+  return v;
+}
+function renderNext(){
+  var box = $('#nextBox');
+  if (!box) return;
+  if (!PLAN || !PLAN.title){ box.hidden = true; return; }
+  box.hidden = false;
+  $('#nextTitle').textContent = PLAN.title + (PLAN.subtitle ? ' · ' + PLAN.subtitle : '');
+  var mh = (PLAN.months || []).map(function(x){
+    return '<div class="nm"><b>' + esc(x.m) + '월</b><span>' + esc(x.duo) + '</span></div>';
+  }).join('');
+  var n = Number((LIKES && LIKES.next2027) || 0);
+  var mine = LS.get('p1130.like.next2027') === '1';
+  var html = '';
+  if (mh) html += '<div class="next-months">' + mh + '</div>';
+  if (PLAN.lines && PLAN.lines.length) html += '<div class="next-raw">' + esc(PLAN.lines.join('\n')) + '</div>';
+  if (PLAN.memos && PLAN.memos.length) html += '<div class="next-memo">' + esc(PLAN.memos.join('\n')) + '</div>';
+  html += '<div class="next-like"><button class="likebtn' + (mine ? ' on' : '') + '" id="nextLike" type="button" aria-pressed="' + (mine ? 'true' : 'false') + '">👍 좋아요 <b id="nextLikeN">' + n + '</b></button><span class="next-likenote">한 사람 한 번 · 다시 누르면 취소</span></div>';
+  $('#nextBody').innerHTML = html;
+  $('#nextBody').hidden = !nextOpen;
+  $('#nextToggle').setAttribute('aria-expanded', nextOpen ? 'true' : 'false');
+}
+function toggleNextLike(){
+  var key = 'p1130.like.next2027';
+  var was = LS.get(key) === '1';
+  if (was) LS.del(key); else LS.set(key, '1');
+  LIKES = LIKES || {};
+  LIKES.next2027 = Math.max(0, (Number(LIKES.next2027) || 0) + (was ? -1 : 1));
+  renderNext();
+  toast(was ? '좋아요를 취소했습니다' : '👍 좋아요를 눌렀습니다');
+  if (API) sendAction({ action: 'toggle_like', key: 'next2027', vid: likeVid(), who: kkMyName() || '' });
+}
+
+function openH2h(name){
+  $('#h2hTitle').textContent = name + ' · 상대별 전적';
+  var list = (H2H && H2H[name]) || [];
+  if (!H2H){
+    $('#h2hBody').innerHTML = '<p class="note">상대 전적이 아직 안 올라왔어요 · 시트 Code.gs를 새 버전으로 배포하면 열립니다.</p>';
+  } else if (!list.length){
+    $('#h2hBody').innerHTML = '<p class="note">맞붙은 상대가 아직 없어요.</p>';
+  } else {
+    $('#h2hBody').innerHTML = list.map(function(x){
+      var cls = x.w > x.l ? 'win' : (x.w < x.l ? 'lose' : 'even');
+      return '<div class="h2hrow"><b>' + esc(x.n) + '</b><span class="h2hscore ' + cls + '"><span class="w">' + x.w + '승</span> <span class="l">' + x.l + '패</span></span></div>';
+    }).join('');
+  }
+  $('#h2hWrap').hidden = false;
+}
+
+function ensureNotes(){
+  if (!API) { notesErr = '시트 연동이 있어야 수업노트를 불러옵니다.'; renderNotes(); return; }
+  if (NOTES || notesBusy) { renderNotes(); return; }
+  notesBusy = true; notesErr = '';
+  renderNotes();
+  apiGet('notes').then(function(res){
+    notesBusy = false;
+    if (res && res.ok === true && res.notes){ NOTES = res.notes; notesErr = ''; renderNotes(); }
+    else { notesErr = '수업노트가 아직 안 올라왔어요 · 시트 Code.gs를 새 버전으로 배포하면 열립니다.'; renderNotes(); }
+  })['catch'](function(){
+    notesBusy = false; notesErr = '수업노트를 불러오지 못했어요 · 잠시 뒤 다시 열어 주세요.'; renderNotes();
+  });
+}
+function renderNotes(){
+  var seg = document.querySelectorAll('#noteSeg button');
+  for (var i=0; i<seg.length; i++) seg[i].classList.toggle('on', seg[i].getAttribute('data-nsrc') === noteSrc);
+  var meta = $('#noteMeta'), box = $('#noteBody'), intro = $('#noteIntro');
+  if (!NOTES){
+    meta.textContent = '—';
+    if (intro) intro.hidden = true;
+    box.innerHTML = '<div class="empty"><p>' + (notesBusy ? '수업노트를 불러오는 중…' : esc(notesErr || '수업노트를 엽니다.')) + '</p></div>';
+    return;
+  }
+  var jn = NOTES.jungle || null, an = NOTES.ad || null;
+  meta.textContent = (jn ? '정글 ' + jn.days.length + '일차' : '정글 —') + ' · ' + (an ? '원딜 ' + an.days.length + '구간' : '원딜 —');
+  var n = noteSrc === 'ad' ? an : jn;
+  if (!n){ intro.hidden = true; box.innerHTML = '<div class="empty"><p>내용이 없습니다.</p></div>'; return; }
+  if (n.intro && n.intro.length){ intro.hidden = false; intro.textContent = n.intro.join('\n'); }
+  else intro.hidden = true;
+  box.innerHTML = (n.days || []).map(function(d){
+    return '<details class="nday"><summary>' + esc(d.t) + '</summary><div class="ntext">' + esc((d.lines || []).join('\n')) + '</div></details>';
+  }).join('') || '<div class="empty"><p>내용이 없습니다.</p></div>';
 }
 
 /* ============ MVP ============ */
@@ -3274,6 +3448,9 @@ function applyState(st){
 
   /* 점심 식사 주문 — 새 Code.gs 가 state.meal 을 주면 그것이 정본(구형이면 아래 내장 메뉴판 유지) */
   if (st.meal) applyMealState(st.meal);
+  if (st.plan !== undefined) PLAN = st.plan;
+  if (st.h2h !== undefined) H2H = st.h2h;
+  if (st.likes !== undefined && st.likes) LIKES = st.likes;
 
   applyAccounts(st.accounts);
 
@@ -3316,6 +3493,7 @@ function go(tab){
   window.scrollTo({top: 0, behavior: 'auto'});
   if (tab === 'team') renderTeam();
   if (tab === 'rank') { renderRank(); renderMvp(); }
+  if (tab === 'notes') ensureNotes();
 }
 $('#tabs').addEventListener('click', function(ev){
   var b = ev.target.closest('button[data-tab]');
@@ -3330,8 +3508,10 @@ function render(){
   renderMeal();
   renderRoster();
   renderMe();
+  renderNext();
   if (activeTab === 'team') renderTeam();
   if (activeTab === 'rank') { renderRank(); renderMvp(); }
+  if (activeTab === 'notes') renderNotes();
 }
 
 /* ============ events ============ */
@@ -3508,6 +3688,28 @@ $('#pool').addEventListener('click', function(ev){
 
 $('#rq').addEventListener('input', function(){ rq = this.value; renderRank(); });
 $('#rsort').addEventListener('change', function(){ rsort = this.value; renderRank(); });
+$('#rankList').addEventListener('click', function(ev){
+  var row = ev.target.closest('[data-h2h]');
+  if (row) openH2h(row.getAttribute('data-h2h'));
+});
+$('#rankList').addEventListener('keydown', function(ev){
+  if (ev.key !== 'Enter' && ev.key !== ' ') return;
+  var row = ev.target.closest('[data-h2h]');
+  if (row){ ev.preventDefault(); openH2h(row.getAttribute('data-h2h')); }
+});
+$('#h2hWrap').addEventListener('click', function(ev){
+  if (ev.target.closest('[data-h2hclose]')) $('#h2hWrap').hidden = true;
+});
+$('#noteSeg').addEventListener('click', function(ev){
+  var b = ev.target.closest('button[data-nsrc]');
+  if (!b) return;
+  noteSrc = b.getAttribute('data-nsrc');
+  renderNotes();
+});
+$('#nextBox').addEventListener('click', function(ev){
+  if (ev.target.closest('#nextToggle')){ nextOpen = !nextOpen; renderNext(); return; }
+  if (ev.target.closest('#nextLike')){ toggleNextLike(); return; }
+});
 
 /* ---------- 카카오 로그인 버튼/시트 ---------- */
 $('#kkBtn').addEventListener('click', function(){
