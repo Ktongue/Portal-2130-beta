@@ -1,4 +1,4 @@
-/* 작성일시: 2026-12-24 07:20 (KST) */
+/* 작성일시: 2026-12-20 08:17 (KST) */
 
 /*************************************************************
  * Club 1130 · 베타 웹 연동 백엔드 (Google Apps Script)
@@ -23,14 +23,6 @@
  *     마감 시각도 매치별(「식사마감」 열)로 저장하며 기본 11:35 입니다.
  *   - 화면은 오프라인 매치 중 11:00~13:00 에 시작하는 매치에서만 이 기능을 엽니다(프론트 판단).
  *
- * ■ 크리스마스 카드(2026-12-24)
- *   - 준혁 님만 보는 비공개 시트「크리스마스카드_2026」의 「카드」 탭(이름 | 라이엇ID | 보내기 | 제목 | 메시지 | 메모)을
- *     action=myChristmasCard 로 읽어, 로그인한 회원 본인 이름과 일치 + 보내기 Y + 메시지가 있는 행 딱 1건만 내려 줍니다.
- *   - 요청자 본인은 카카오 로그인 토큰(살아 있으면) → 카카오 사용자 ID, 또는 브라우저가 보낸 kid 를
- *     「베타_계정」의 카카오ID 와 대조해 회원 실명으로 확정합니다.
- *   - 다른 사람 행·목록은 절대 내려 보내지 않으며, 조건이 안 맞거나 시트를 못 읽어도 { ok:true, card:null } 로 조용히 끝냅니다.
- *   - 카드에는 실명 매칭(name)과 별개로 라이엇 닉네임(nick), 발신 표시 from: 'KTongue' 를 싣습니다.
- *
  * ■ 멀티 매치(2026-12-12)
  *   - 「베타_매치」 탭에 여러 매치(온라인·점심 오프내전 등)를 쌓고,
  *     「일정확인」 탭의 예정 행사(예: 12/23 점심 오프 모임)는 자동으로 매치 목록에 섞어 보여 줍니다.
@@ -40,9 +32,6 @@
 
 // 2026-12-12 멀티 매치 확장
 var SPREADSHEET_ID = '1uJwxLioswABmEREqkfixQT3uGy7pQ04wFqD8MZfxmjc';
-var CHRISTMAS_CARD_SHEET_ID = '1BH2UBbhYwXj9yZbdyv2wC-oQSaa6vhYjPaQha69QQyk';  // 비공개 시트「크리스마스카드_2026」(준혁 님 전용)
-var CHRISTMAS_CARD_TAB = '카드';
-var CHRISTMAS_CARD_FROM = 'KTongue';   // 카드 발신 표시(라이엇 닉네임)
 var TZ = 'Asia/Seoul';
 var MAX_PLAYERS = 10;      // 확정 인원
 var STATE_TTL = 15;        // 상태 캐시(초) - 여러 명이 동시에 열어도 시트 읽기를 줄임
@@ -105,9 +94,6 @@ function doGet(e) {
     if (action === 'notes') {
       return jsonOut(readNotes());
     }
-    if (action === 'myChristmasCard') {
-      return jsonOut(myChristmasCard({ token: p.token || '', kid: p.kid || '' }));
-    }
     return jsonOut({ ok: false, error: '알 수 없는 action: ' + action });
   } catch (err) {
     return jsonOut({ ok: false, error: errText(err) });
@@ -153,7 +139,6 @@ function doPost(e) {
     else if (action === 'set_match_budget') setMealSetting(body, 'budget');
     else if (action === 'set_meal_deadline') setMealSetting(body, 'deadline');
     else if (action === 'toggle_like') toggleLike(body);
-    else if (action === 'myChristmasCard') return jsonOut(myChristmasCard(body));
     else return jsonOut({ ok: false, error: '알 수 없는 action: ' + action });
 
     var st = buildState();
@@ -541,112 +526,6 @@ function readNoteTab(name, kind) {
   }
   while (intro.length && !str(intro[intro.length - 1])) intro.pop();
   return { days: days, intro: intro };
-}
-
-/* ---------- 크리스마스 카드 (2026-12-24) ---------- */
-
-/**
- * 로그인한 회원 본인의 크리스마스 카드 1건만 돌려준다.
- * 조건: 「카드」 탭에서 이름 일치 + 보내기 Y + 메시지 비어 있지 않음. 정확히 1건일 때만 card, 아니면 null.
- * 다른 사람의 행·목록은 어떤 경우에도 내려 보내지 않는다. 오류도 { ok:true, card:null } 로 조용히 끝낸다.
- */
-function myChristmasCard(body) {
-  try {
-    var who = christmasMemberFor(body || {});
-    if (!who) return { ok: true, card: null };
-    return { ok: true, card: readChristmasCard(who) };
-  } catch (err) {
-    return { ok: true, card: null };
-  }
-}
-
-/**
- * 요청자 본인 이름 — 카카오 토큰이 살아 있으면 토큰의 사용자 ID 를 쓰고(위조 불가),
- * 토큰이 없거나 만료됐으면 브라우저가 보낸 kid 를 「베타_계정」의 카카오ID 와 대조해 회원 실명을 확정한다.
- */
-function christmasMemberFor(body) {
-  var kid = str(body.kid);
-  var tok = str(body.token);
-  if (tok) {
-    var fromTok = kakaoUserId(tok);
-    if (fromTok) kid = fromTok;
-  }
-  if (!kid) return '';
-  var accts = readAccounts();
-  for (var i = accts.length - 1; i >= 0; i--) {
-    if (str(accts[i].kid) === kid) return str(accts[i].member);
-  }
-  return '';
-}
-
-function kakaoUserId(token) {
-  try {
-    var res = UrlFetchApp.fetch('https://kapi.kakao.com/v2/user/me', {
-      method: 'get',
-      headers: { Authorization: 'Bearer ' + token },
-      muteHttpExceptions: true
-    });
-    if (res.getResponseCode() !== 200) return '';
-    var o = JSON.parse(res.getContentText() || '{}');
-    return (o && o.id != null) ? String(o.id) : '';
-  } catch (err) {
-    return '';
-  }
-}
-
-/** 라이엇ID 에서 태그(#...)·서버(/kr1)를 떼어 닉네임만 남김 (예: Soul Free#BES → Soul Free, 난오늘도술을마셔/kr1 → 난오늘도술을마셔) */
-function riotNick(v) {
-  var s = str(v);
-  if (!s) return '';
-  var cut = s.search(/[#\/]/);
-  return (cut >= 0 ? s.slice(0, cut) : s).trim();
-}
-
-function readChristmasCard(name) {
-  var target = norm(name);
-  if (!target) return null;
-  var sh = null;
-  try {
-    sh = SpreadsheetApp.openById(CHRISTMAS_CARD_SHEET_ID).getSheetByName(CHRISTMAS_CARD_TAB);
-  } catch (err) {
-    sh = null;
-  }
-  if (!sh) return null;
-  var last = sh.getLastRow();
-  if (last < 2) return null;
-  var cols = Math.min(Math.max(sh.getLastColumn(), 6), 12);
-  var vals = sh.getRange(1, 1, last, cols).getValues();
-  var head = vals[0] || [];
-  var cName = findCol(head, ['이름', '성명', '회원'], ['이름']);
-  var cRiot = findCol(head, ['라이엇ID', '라이엇아이디', '라이엇', '닉네임', '게임ID'], ['라이엇']);
-  var cSend = findCol(head, ['보내기', '발송', '전송'], ['보내기', '발송']);
-  var cTitle = findCol(head, ['제목'], ['제목']);
-  var cMsg = findCol(head, ['메시지', '내용', '본문'], ['메시지']);
-  if (cName < 0 || cMsg < 0) return null;
-  var hits = [];
-  for (var i = 1; i < vals.length; i++) {
-    var row = vals[i] || [];
-    if (norm(row[cName]) !== target) continue;
-    if (cSend >= 0 && str(row[cSend]).toUpperCase() !== 'Y') continue;
-    var msg = String(row[cMsg] == null ? '' : row[cMsg]).replace(/\r\n?/g, '\n').replace(/\u00a0/g, ' ').replace(/\s+$/, '');
-    if (!str(msg)) continue;
-    hits.push({
-      name: str(row[cName]),
-      nick: cRiot >= 0 ? riotNick(row[cRiot]) : '',
-      title: cTitle >= 0 ? str(row[cTitle]) : '',
-      message: msg
-    });
-  }
-  if (hits.length !== 1) return null;
-  var h = hits[0];
-  var nick = h.nick || h.name;
-  return {
-    name: h.name,
-    nick: nick,
-    title: h.title || ('메리 크리스마스, ' + nick + ' 님! 🎄'),
-    message: h.message,
-    from: CHRISTMAS_CARD_FROM
-  };
 }
 
 /* ---------- 베타_설정 ---------- */

@@ -789,81 +789,6 @@ details.formula .fx code{font-family:'JetBrains Mono',monospace;color:var(--gold
 .nday[open] summary:before{transform:rotate(90deg)}
 .nday .ntext{padding:0 12px 12px;font-size:12px;line-height:1.7;color:var(--ink-2);white-space:pre-wrap;word-break:break-word}
 
-/* ---------- 크리스마스 카드 (2026-12-24) ---------- */
-.xmasbtn{
-  display:inline-flex;align-items:center;justify-content:center;gap:5px;height:32px;padding:0 10px;border-radius:9px;flex:0 0 auto;
-  background:linear-gradient(135deg,#0D4434,#0A2F25);color:#F7E7B4;border:1px solid rgba(235,199,106,.55);
-  font-size:11.5px;font-weight:700;white-space:nowrap;letter-spacing:-.01em;
-  box-shadow:0 4px 12px -8px rgba(0,0,0,.8);
-}
-.xmasbtn:active{transform:scale(.98)}
-.xmasbtn[hidden]{display:none}
-@media (max-width:680px){
-  .xmasbtn span{display:none}
-  .xmasbtn{width:32px;padding:0;font-size:15px}
-}
-.xmwrap{position:fixed;inset:0;z-index:80;display:flex;align-items:center;justify-content:center;padding:18px 16px calc(18px + env(safe-area-inset-bottom))}
-.xmwrap[hidden]{display:none}
-.xmscrim{position:absolute;inset:0;background:rgba(3,10,8,.74);backdrop-filter:blur(4px)}
-.xmcard{
-  position:relative;width:100%;max-width:430px;max-height:88vh;overflow:auto;-webkit-overflow-scrolling:touch;
-  border-radius:20px;padding:15px 13px 13px;display:flex;flex-direction:column;gap:11px;
-  background:
-    radial-gradient(420px 220px at 88% -8%, rgba(232,81,106,.22), transparent 62%),
-    radial-gradient(380px 240px at 0% 108%, rgba(235,199,106,.14), transparent 60%),
-    linear-gradient(160deg,#0E4234 0%,#0A3126 52%,#061F18 100%);
-  border:1px solid rgba(235,199,106,.5);
-  box-shadow:0 34px 80px -34px #000, inset 0 1px 0 rgba(255,255,255,.09);
-  animation:xmpop .26s ease;
-}
-@keyframes xmpop{from{transform:translateY(16px) scale(.97);opacity:0}to{transform:none;opacity:1}}
-.xmribbon{
-  display:flex;align-items:center;justify-content:center;gap:6px;
-  font-family:'JetBrains Mono','Pretendard',monospace;font-size:10px;font-weight:700;letter-spacing:.2em;
-  color:#EBC76A;text-transform:uppercase;
-}
-.xmribbon i{display:block;width:28px;height:1px;background:linear-gradient(90deg,transparent,rgba(235,199,106,.7))}
-.xmribbon i:last-child{transform:scaleX(-1)}
-.xmclose{
-  position:absolute;top:9px;right:10px;width:30px;height:30px;border-radius:50%;
-  color:#D9C78F;background:rgba(0,0,0,.22);border:1px solid rgba(235,199,106,.28);font-size:13px;line-height:1;
-  display:grid;place-items:center;z-index:2;
-}
-.xmpaper{
-  position:relative;border-radius:14px;padding:20px 17px 17px;color:#1F2D26;
-  background:linear-gradient(180deg,#FFFEF9 0%,#FBF4E3 100%);
-  border:1px solid rgba(200,155,60,.6);
-  box-shadow:inset 0 0 0 5px rgba(255,253,245,.7), inset 0 0 0 6px rgba(11,59,46,.16), 0 12px 26px -18px rgba(0,0,0,.8);
-  word-break:keep-all;
-}
-.xmseal{
-  position:absolute;top:-13px;left:50%;transform:translateX(-50%);
-  width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-size:15px;line-height:1;
-  background:radial-gradient(circle at 35% 30%,#F0657B,#A8233A 72%);
-  color:#FFE9C9;box-shadow:0 7px 16px -8px rgba(0,0,0,.7), inset 0 1px 1px rgba(255,255,255,.35);
-  border:1px solid rgba(255,220,180,.35);
-}
-.xmto{margin-top:4px;font-size:11.5px;color:#8A6A1E;letter-spacing:.03em;text-align:center}
-.xmto b{color:#0B3B2E;font-weight:700}
-.xmtitle{
-  margin:7px 0 0;text-align:center;color:#0B3B2E;font-weight:800;line-height:1.38;letter-spacing:-.02em;
-  font-size:clamp(18px,4.9vw,21px);word-break:keep-all;overflow-wrap:anywhere;
-}
-.xmrule{height:1px;margin:13px 2px 12px;background:linear-gradient(90deg,transparent,rgba(200,155,60,.65),transparent)}
-.xmmsg{
-  font-size:14.5px;line-height:1.86;color:#26362E;white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywhere;
-  min-height:48px;letter-spacing:-.005em;
-}
-.xmfrom{margin-top:16px;text-align:right;font-size:12.5px;color:#51645A}
-.xmfrom b{color:#A8233A;font-weight:700}
-.xmfoot{display:flex;flex-direction:column;gap:7px}
-.xmfoot .btn{
-  width:100%;justify-content:center;min-height:44px;font-size:13px;font-weight:700;
-  background:linear-gradient(180deg,rgba(235,199,106,.2),rgba(235,199,106,.08));
-  border-color:rgba(235,199,106,.55);color:#F7E7B4;
-}
-.xmsnow{text-align:center;font-size:10px;color:rgba(235,199,106,.62);letter-spacing:.08em}
-
 @media (min-width:720px){
   .teams{grid-template-columns:1fr 1fr}
   .roster{display:block}
@@ -888,7 +813,6 @@ details.formula .fx code{font-family:'JetBrains Mono',monospace;color:var(--gold
     </div>
     <div class="hud-right">
       <span class="beta b1">BETA</span>
-      <button class="xmasbtn" id="xmasBtn" type="button" hidden aria-label="크리스마스 카드 보기">🎄<span>크리스마스 카드</span></button>
       <span class="beta demo" id="syncBadge">DEMO</span>
       <button class="kk" id="kkBtn" type="button"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3C6.5 3 2 6.6 2 11c0 2.5 1.4 4.7 3.7 6.1-.1.9-.6 2-1.6 2.9 1.7-.1 3.3-.7 4.5-1.6.8.2 1.6.3 2.4.3 5.5 0 10-3.6 10-8S17.5 3 12 3Z"/></svg><span class="lb">카카오로 1초 로그인</span><span class="lbs">1초 로그인</span></button>
       <button class="iconbtn" id="themeBtn" aria-label="테마 전환">
@@ -1090,25 +1014,6 @@ details.formula .fx code{font-family:'JetBrains Mono',monospace;color:var(--gold
 </nav>
 
 <div class="toast" id="toast"></div>
-<div class="xmwrap" id="xmWrap" hidden>
-  <div class="xmscrim" data-xmclose="1"></div>
-  <div class="xmcard" role="dialog" aria-modal="true" aria-labelledby="xmTitle">
-    <button class="xmclose" type="button" data-xmclose="1" aria-label="닫기">✕</button>
-    <div class="xmribbon"><i></i>🎄 Merry Christmas · 2026<i></i></div>
-    <div class="xmpaper">
-      <span class="xmseal" aria-hidden="true">🎄</span>
-      <div class="xmto">To. <b id="xmName">—</b> 님</div>
-      <h2 class="xmtitle" id="xmTitle">—</h2>
-      <div class="xmrule"></div>
-      <div class="xmmsg" id="xmMsg"></div>
-      <div class="xmfrom">From. <b id="xmFrom">KTongue</b></div>
-    </div>
-    <div class="xmfoot">
-      <button class="btn" type="button" data-xmclose="1">마음 접어 두기 🎁</button>
-    </div>
-    <div class="xmsnow">CLUB 1130 · 사내 롤 동호회</div>
-  </div>
-</div>
 <div class="sheetwrap" id="sheetWrap" hidden>
   <div class="scrim" data-close="1"></div>
   <div class="sheet">
@@ -3210,7 +3115,6 @@ function kkSetMember(name, org, quiet){
   kkSet(s);
   LS.del(MEAL_WHO_KEY);   /* 본인 이름을 다시 연결하면 식사 주문의 대리 입력 선택은 초기화 */
   renderLogin(); renderMe();
-  loadXmasCard({ auto: true });
   if (!quiet) toast(name + ' 님으로 연결했습니다');
 }
 function kkSyncFromAccounts(){
@@ -3294,14 +3198,12 @@ function kkUnlink(){
   s.member = ''; s.org = ''; s.at = 0;
   kkSet(s);
   renderLogin(); renderMe();
-  xmasReset();
   toast('본인 이름 연결을 해제했습니다');
   kkOpenPicker();
 }
 function kkLogout(){
   kkClose();
   try{ LS.del(KK_KEY); }catch(e){}
-  xmasReset();
   renderLogin(); renderMe(); render();
   toast('카카오 로그아웃했습니다');
 }
@@ -3321,84 +3223,6 @@ function kkOpenAccount(){
     + '</div>';
   if ($('#kkWrap')) $('#kkWrap').hidden = false;
 }
-
-/* ============ 크리스마스 카드 (2026-12-24) ============
-   로그인한 본인 카드 1건만 Apps Script(action=myChristmasCard)가 내려 준다.
-   - 첫 방문(연도+이름 기준)에는 봉투가 한 번 자동으로 열리고, 닫으면 새로고침해도 강제로 열지 않는다.
-   - 상단 🎄 버튼으로 언제든 다시 열 수 있다.
-   - 카드가 없거나 네트워크·미배포 오류면 아무것도 표시하지 않고 조용히 넘어간다. */
-var XMAS_YEAR = '2026';
-var XMAS_SEEN_P = 'p1130.xmas.seen.' + XMAS_YEAR + '.';
-var xmasCard = null, xmasAskedFor = '', xmasLoading = false;
-
-function xmasSeen(name){ return !!name && LS.get(XMAS_SEEN_P + name) === '1'; }
-function xmasSetBtn(show){ var b = $('#xmasBtn'); if (b) b.hidden = !show; }
-function xmasReset(){
-  xmasCard = null; xmasAskedFor = ''; xmasLoading = false;
-  xmasSetBtn(false);
-  var w = $('#xmWrap'); if (w) w.hidden = true;
-}
-function openXmasCard(){
-  var w = $('#xmWrap');
-  if (!w || !xmasCard) return;
-  if ($('#xmName')) $('#xmName').textContent = xmasCard.nick || xmasCard.name || '';
-  if ($('#xmTitle')) $('#xmTitle').textContent = xmasCard.title || ('메리 크리스마스, ' + (xmasCard.nick || xmasCard.name || '') + ' 님! 🎄');
-  if ($('#xmMsg')) $('#xmMsg').textContent = xmasCard.message || '';
-  if ($('#xmFrom')) $('#xmFrom').textContent = xmasCard.from || 'KTongue';
-  w.hidden = false;
-}
-function closeXmasCard(){
-  var w = $('#xmWrap');
-  if (w) w.hidden = true;
-  if (xmasCard && xmasCard.name) LS.set(XMAS_SEEN_P + xmasCard.name, '1');
-}
-function applyXmasCard(res, auto){
-  var c = (res && res.ok === true) ? res.card : null;
-  if (!c || !c.message){
-    xmasCard = null;
-    xmasSetBtn(false);
-    var w0 = $('#xmWrap'); if (w0) w0.hidden = true;
-    return;
-  }
-  xmasCard = { name:c.name || '', nick:c.nick || '', title:c.title || '', message:String(c.message || ''), from:c.from || 'KTongue' };
-  xmasSetBtn(true);
-  if (auto && !xmasSeen(xmasCard.name)) openXmasCard();
-}
-function xmasSameMember(){
-  var s = kkGet();
-  return !!(s && s.member && s.member === xmasAskedFor);
-}
-function loadXmasCard(opts){
-  opts = opts || {};
-  if (!API) return;
-  var s = kkGet();
-  if (!s || !s.member || !s.kid){ applyXmasCard(null); return; }
-  if (xmasCard && xmasCard.name === s.member){
-    if (opts.auto && !xmasSeen(s.member)) openXmasCard();
-    return;
-  }
-  if (!opts.force && xmasAskedFor === s.member) return;
-  if (xmasLoading) return;
-  xmasLoading = true;
-  xmasAskedFor = s.member;
-  apiPost({ action:'myChristmasCard', token: s.tok || '', kid: s.kid })
-    .then(function(res){
-      xmasLoading = false;
-      if (!xmasSameMember()) return;   /* 응답 오는 사이 로그아웃·계정 변경 */
-      applyXmasCard(res, opts.auto);
-    })['catch'](function(){ xmasLoading = false; /* 조용히 패스 */ });
-}
-$('#xmasBtn') && $('#xmasBtn').addEventListener('click', function(){
-  if (xmasCard) openXmasCard();
-  else loadXmasCard({ force:true, auto:true });
-});
-$('#xmWrap') && $('#xmWrap').addEventListener('click', function(ev){
-  var t = ev.target; if (!t || !t.closest) return;
-  if (t.closest('[data-xmclose]')) closeXmasCard();
-});
-document.addEventListener('keydown', function(ev){
-  if (ev.key === 'Escape' && $('#xmWrap') && !$('#xmWrap').hidden) closeXmasCard();
-});
 
 /* ---------- 4) 화면 ---------- */
 function renderLogin(){
@@ -3645,7 +3469,6 @@ function applyState(st){
       if (!kkPickerOpen) kkOpenPicker();
     }
   }
-  loadXmasCard({ auto: true });
 }
 function applyAccounts(list){
   ACCOUNTS = (list || []).filter(function(a){ return a && a.h; });
@@ -4081,7 +3904,6 @@ try{ window.__portal = { kidHash:kidHash, kk:kkGet, redirect:KAKAO_REDIRECT, acc
 render();
 go(activeTab);
 kkHandleCallback();
-loadXmasCard({ auto: true });
 if (API){
   setSyncBadge('live', '시트에서 불러오는 중…');
   syncNow();
