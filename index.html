@@ -2304,7 +2304,7 @@ function renderRank(){
       +   '<em class="tmini '+tCls(m.tier)+'" style="font-style:normal">'+esc(tierLabel(m.tier))+'</em>'
       +   '<span class="tmini" style="border:0;color:var(--ink-3)">'+esc(shortTeam(m.team))+'</span></div>'
       +   '<div class="rbar"><i style="width:'+(wr*100).toFixed(0)+'%"></i></div>'
-      +   '<div class="rsub">'+m.g+'경기 · '+m.w+'승 '+m.l+'패 · 승률 '+(m.g>0?(wr*100).toFixed(0)+'%':'-')+' · KDA '+(m.kda||0).toFixed(1)+' · 🔥'+m.dd+'</div></div>'
+      +   '<div class="rsub">'+m.w+'승 '+m.l+'패 · 승률 '+(m.g>0?(wr*100).toFixed(0)+'%':'-')+' · KDA '+(m.kda||0).toFixed(1)+' · 🔥'+m.dd+'</div></div>'
       + '<div class="rside"><b>'+(m.pt>0?'+':'')+(m.pt||0)+'</b><span>승점</span></div>'
       + '</div>';
   }).join('') || '<div class="empty"><p>검색 결과가 없습니다.</p></div>';
